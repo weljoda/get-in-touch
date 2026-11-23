@@ -44,6 +44,31 @@ end
 # Checked at boot (GetInTouch.Application).
 config :get_in_touch, GetInTouchWeb.ContentSecurityPolicy, frame_ancestors: System.get_env("CSP_FRAME_ANCESTORS")
 
+# ## Booking
+#
+# Raw values, parsed and checked at boot by GetInTouch.Booking.Config (see
+# docs/design.md). In development, booking stays off unless CALDAV_USERNAME
+# is set: then the dev server works against the real calendar.
+if config_env() != :test do
+  booking_default = if config_env() == :dev and System.get_env("CALDAV_USERNAME") in [nil, ""], do: "false"
+
+  config :get_in_touch, GetInTouch.Booking.Config,
+    enabled: System.get_env("BOOKING_ENABLED", booking_default),
+    username: System.get_env("CALDAV_USERNAME"),
+    password: System.get_env("CALDAV_PASSWORD"),
+    bookable_url: System.get_env("CALDAV_BOOKABLE_URL"),
+    busy_urls: System.get_env("CALDAV_BUSY_URLS"),
+    booking_url: System.get_env("CALDAV_BOOKING_URL"),
+    meeting_url: System.get_env("MEETING_URL"),
+    time_zone: System.get_env("BOOKING_TIME_ZONE"),
+    slot_minutes: System.get_env("SLOT_MINUTES"),
+    buffer_minutes: System.get_env("BUFFER_MINUTES"),
+    min_notice_hours: System.get_env("MIN_NOTICE_HOURS"),
+    horizon_days: System.get_env("HORIZON_DAYS"),
+    rate_limit: System.get_env("BOOKING_RATE_LIMIT"),
+    uid_domain: System.get_env("PHX_HOST")
+end
+
 if config_env() == :prod do
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you

@@ -1,5 +1,13 @@
 import Config
 
+config :get_in_touch, GetInTouch.Booking.Config,
+  username: "user@example.com",
+  password: "secret",
+  bookable_url: "https://dav.example/cal/bookable/",
+  busy_urls: "https://dav.example/cal/main/",
+  meeting_url: "https://meet.example/intro",
+  uid_domain: "call.example.com"
+
 # CalDAV requests go to a Req.Test stub.
 config :get_in_touch, GetInTouch.CalDAV, req_options: [plug: {Req.Test, GetInTouch.CalDAV}]
 

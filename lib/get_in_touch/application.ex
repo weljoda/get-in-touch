@@ -5,6 +5,7 @@ defmodule GetInTouch.Application do
 
   use Application
 
+  alias GetInTouch.Booking
   alias GetInTouch.Contact
   alias GetInTouchWeb.ContentSecurityPolicy
 
@@ -13,6 +14,7 @@ defmodule GetInTouch.Application do
     # Fail at boot, not on the first request, when the env config is invalid.
     _ = ContentSecurityPolicy.frame_ancestors!()
     _ = Contact.Config.fetch!()
+    _ = Booking.Config.fetch!()
 
     children = [
       GetInTouchWeb.Telemetry,
