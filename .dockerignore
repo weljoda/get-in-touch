@@ -47,3 +47,7 @@ erl_crash.dump
 
 # Localize locale data, downloaded by `mix localize.download_locales`.
 /priv/localize/
+
+# Local environment (secrets)
+.env
+.env.*

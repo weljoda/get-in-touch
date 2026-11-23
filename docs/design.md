@@ -17,57 +17,7 @@ Each feature can be switched off on its own. Nothing else is planned.
 
 ## Configuration
 
-All keys are environment variables. *Required* means the app refuses to start without it (in prod).
-
-### General
-
-| Key | Default | Meaning |
-|---|---|---|
-| `SECRET_KEY_BASE` | required | Signs cookies and cancel tokens. **Must stay the same across deploys**, or cancel links in sent mails stop working. |
-| `PHX_HOST` | required | Public host name, e.g. `call.example.com`. Used for links in mails and the event UID domain. |
-| `PORT` | `4000` | HTTP port inside the container. |
-| `CSP_FRAME_ANCESTORS` | unset | Origins allowed to frame the pages, e.g. `https://example.com https://www.example.com`. Unset: only this app. |
-| `CONTACT_ENABLED` | `true` | Switches the contact endpoint on or off. |
-| `BOOKING_ENABLED` | `true` | Switches the booking pages on or off. |
-
-### Mail
-
-| Key | Default | Meaning |
-|---|---|---|
-| `SMTP_RELAY` | required | SMTP server. |
-| `SMTP_PORT` | `587` | `587` with STARTTLS, or `465` with `SMTP_SSL=true`, `SMTP_TLS=never`. |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` | required | SMTP login. |
-| `SMTP_TLS` | `always` | `always`, `if_available` or `never`. |
-| `SMTP_SSL` | `false` | Implicit TLS (port 465). |
-| `SMTP_TLS_VERIFY` | `true` | `false` only for relays with self-signed certificates. |
-| `EMAIL_FROM_NAME` | `get-in-touch` | Display name of the sender. |
-| `EMAIL_FROM_ADDRESS` | required | Sender of all mails. Should be on the site owner's domain (SPF/DKIM). |
-| `NOTIFY_EMAIL` | `EMAIL_FROM_ADDRESS` | Where contact messages and booking notifications go. |
-
-### Contact form
-
-| Key | Default | Meaning |
-|---|---|---|
-| `CONTACT_SUCCESS_URL_DE`, `CONTACT_SUCCESS_URL_EN` | required if enabled | Where to redirect after the message was sent (pages of the static site). |
-| `CONTACT_ERROR_URL_DE`, `CONTACT_ERROR_URL_EN` | required if enabled | Where to redirect when sending failed. |
-| `CONTACT_ALLOWED_ORIGINS` | origins of the success URLs | A POST with another `Origin` header is rejected. |
-| `CONTACT_RATE_LIMIT` | `5/3600` | Messages per IP per window (count/seconds). |
-
-### Booking
-
-| Key | Default | Meaning |
-|---|---|---|
-| `CALDAV_USERNAME`, `CALDAV_PASSWORD` | required if enabled | CalDAV login (Basic Auth). |
-| `CALDAV_BOOKABLE_URL` | required if enabled | Collection URL of the calendar that holds the bookable windows. |
-| `CALDAV_BUSY_URLS` | required if enabled | Collection URL(s), space separated, whose busy events block time. |
-| `CALDAV_BOOKING_URL` | first of `CALDAV_BUSY_URLS` | Collection URL bookings are written to. |
-| `BOOKING_TIME_ZONE` | `Europe/Vienna` | Time zone of the site owner: default display zone, all-day events, `.ics` invites. |
-| `SLOT_MINUTES` | `30` | Length of a call. |
-| `BUFFER_MINUTES` | `15` | Free time kept after each call. |
-| `MIN_NOTICE_HOURS` | `24` | Earliest bookable slot, from now. |
-| `HORIZON_DAYS` | `28` | Latest bookable day, from today. |
-| `MEETING_URL` | required if enabled | Fixed video call link put into the invite. |
-| `BOOKING_RATE_LIMIT` | `3/3600` | Bookings per IP per window (count/seconds). |
+All configuration comes from environment variables, listed with defaults in the [README](../README.md#configuration). They are read in `config/runtime.exs` as raw strings and parsed and checked at boot (`GetInTouch.Contact.Config`, `GetInTouch.Booking.Config`, `GetInTouchWeb.ContentSecurityPolicy`): a missing or invalid value stops the start with a message that names the variable.
 
 ## Routes
 

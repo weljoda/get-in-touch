@@ -1,18 +1,171 @@
-# GetInTouch
+# get-in-touch
 
-To start your Phoenix server:
+Self-hosted contact form + intro call booking for static websites (Phoenix, CalDAV).
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+A static site can't send mail or show free times. This small service does both, and nothing else:
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+1. **Contact form.** The plain HTML form on your static site posts to the service. It mails the message to you and redirects the visitor back to a thank-you page on your site.
+2. **Intro call booking.** Visitors pick a free time on the service's own pages. The booking goes straight into your CalDAV calendar, and the visitor gets a calendar invite by mail, with a link to cancel.
 
-Ready to run in production? Please [check our deployment guides](https://phoenix.hexdocs.pm/deployment.html).
+You manage your availability in your calendar app: open windows are events in a "bookable" calendar, and everything in your normal calendar blocks time. No admin UI, no redeploy to change your hours.
 
-## Learn more
+Each feature can be switched off on its own. **Nothing beyond these two is planned**: no newsletter, comments, analytics or payments.
 
-* Official website: https://www.phoenixframework.org/
-* Guides: https://phoenix.hexdocs.pm/overview.html
-* Docs: https://phoenix.hexdocs.pm
-* Forum: https://elixirforum.com/c/phoenix-forum
-* Source: https://github.com/phoenixframework/phoenix
+## How it works
+
+- **No database.** The calendar is the only store. Contact messages are only mailed. Cancel links are signed tokens. Rate limits live in memory. The container is stateless: no volume, migrations or backups, and personal data only ends up in your calendar and your mailbox.
+- **Server-rendered pages** (Phoenix controllers + HEEx, no LiveView), JavaScript only where it helps (the visitor's time zone).
+- **German and English** throughout: pages, mails, calendar invites, redirects.
+- **No double bookings.** Every booking is written into the calendar with `If-None-Match: *` under a name derived from the slot, so the CalDAV server itself rejects a second booking of the same time.
+- **Spam protection without a captcha:** `Origin` check, honeypot field and per-IP rate limits.
+
+More detail and the reasons behind the decisions: [docs/design.md](docs/design.md).
+
+## Status
+
+A personal tool, built for [coding-individuals.at](https://coding-individuals.at) and tested against **Hetzner webmail's CalDAV server** (Horde DAV / SabreDAV 1.8) and Hetzner SMTP. Other CalDAV servers should work if they support `calendar-query` with `expand`, but they are untested.
+
+There is no support promise. Issues and pull requests are welcome, within the scope above.
+
+## Quick start (development)
+
+You need Erlang/OTP and Elixir in the versions from [`mise.toml`](mise.toml) (`mise install` installs them).
+
+```sh
+mix setup        # dependencies, locale data, assets
+mix phx.server   # http://localhost:4000
+```
+
+- **Contact form:** <http://localhost:4000/dev/contact> stands in for the form on your site. Sent mails show up in <http://localhost:4000/dev/mailbox>.
+- **Booking** is off in development unless `CALDAV_USERNAME` is set. With the `CALDAV_*` and `MEETING_URL` variables set (see below), the dev server works against your real calendar: bookings made there are real.
+
+To keep the variables in a file, copy [`.env.example`](.env.example) to `.env` (ignored by git) and load it into your shell:
+
+```sh
+set -a; source .env; set +a
+```
+
+### Check your calendar
+
+```sh
+mix get_in_touch.calendar
+```
+
+prints what the service reads from your calendars: the bookable windows, the busy time and the resulting free slots, in your time zone. Nothing is written. Use it to check recurring events across a daylight saving change and all-day events (vacation) before going live.
+
+## Setup
+
+### Contact form on your site
+
+```html
+<form method="post" action="https://call.example.com/contact">
+  <input type="hidden" name="locale" value="en" />
+  <label>Name <input name="name" required maxlength="100" /></label>
+  <label>Email <input name="email" type="email" required /></label>
+  <label>Message <textarea name="message" required maxlength="5000"></textarea></label>
+  <!-- Honeypot: hidden from people (CSS, not type="hidden"), filled by bots. -->
+  <div style="display: none" aria-hidden="true">
+    <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <button type="submit">Send</button>
+</form>
+```
+
+- `locale` (`de` or `en`) chooses the thank-you and error page the visitor is sent back to.
+- Keep `required` and `maxlength`: invalid input only gets the error redirect, without the typed text.
+- Create the thank-you and error pages on your site in both languages and put their URLs into `CONTACT_SUCCESS_URL_*` and `CONTACT_ERROR_URL_*`.
+- The message is mailed to `NOTIFY_EMAIL`, from `EMAIL_FROM_ADDRESS`, with the visitor in `Reply-To`. The visitor gets no copy (that would make the form a spam relay).
+
+### Booking
+
+1. **Create a calendar "Bookable"** (any name) and put your open windows into it as normal events, one-off or recurring, e.g. "Tue + Thu 10:00–12:00, weekly". Its collection URL goes into `CALDAV_BOOKABLE_URL`.
+2. **Your normal calendar blocks time.** Every event in the `CALDAV_BUSY_URLS` calendars removes overlapping time from the windows, all-day events included. Events marked *free* or *cancelled* don't block. Don't list the bookable calendar there.
+3. **Bookings are written into `CALDAV_BOOKING_URL`** (by default the first busy calendar), so they block their time right away and show up in your calendar app.
+4. **Link to the service** from your site: `https://call.example.com/de` or `/en`. `/` redirects by the browser's language. To embed the pages in an iframe, allow your site in `CSP_FRAME_ANCESTORS`.
+
+The service cuts the windows into slots of `SLOT_MINUTES` with `BUFFER_MINUTES` in between (and around busy time), from `MIN_NOTICE_HOURS` ahead up to `HORIZON_DAYS`. Times are shown in the visitor's time zone.
+
+Visitors get a confirmation with a calendar invite and a cancel link. You get a notification with their details and topic.
+
+## Configuration
+
+All configuration comes from environment variables. *Required* means the app refuses to start without it. [`.env.example`](.env.example) lists them all.
+
+### General
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SECRET_KEY_BASE` | required | Signs cookies and cancel links. Generate with `mix phx.gen.secret`. **Keep it across deploys**, or the cancel links in sent mails stop working. |
+| `PHX_HOST` | required | Public host name, e.g. `call.example.com`. Used for links in mails. |
+| `PORT` | `4000` | HTTP port inside the container. |
+| `CSP_FRAME_ANCESTORS` | unset | Origins allowed to frame the pages, e.g. `https://example.com https://www.example.com`. Unset: only the service itself. |
+| `CONTACT_ENABLED` | `true` | `false` turns the contact form off (404). |
+| `BOOKING_ENABLED` | `true` | `false` turns booking off (404). |
+
+### Mail
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SMTP_RELAY` | required | SMTP server, e.g. `mail.your-server.de`. |
+| `SMTP_PORT` | `587` | `587` with STARTTLS, or `465` with `SMTP_SSL=true` and `SMTP_TLS=never`. |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | required | SMTP login. |
+| `SMTP_TLS` | `always` | `always`, `if_available` or `never`. |
+| `SMTP_SSL` | `false` | Implicit TLS (port 465). |
+| `SMTP_TLS_VERIFY` | `true` | `false` only for relays with self-signed certificates. |
+| `EMAIL_FROM_NAME` | `get-in-touch` | Display name of the sender, also the organizer name in invites. |
+| `EMAIL_FROM_ADDRESS` | required | Sender of all mails. Use an address on your domain, so SPF/DKIM pass. |
+| `NOTIFY_EMAIL` | `EMAIL_FROM_ADDRESS` | Where contact messages and booking notifications go. |
+
+### Contact form
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CONTACT_SUCCESS_URL_DE`, `CONTACT_SUCCESS_URL_EN` | required if enabled | Thank-you pages on your site. |
+| `CONTACT_ERROR_URL_DE`, `CONTACT_ERROR_URL_EN` | required if enabled | Error pages on your site. |
+| `CONTACT_ALLOWED_ORIGINS` | origins of the URLs above | Only posts with one of these `Origin` headers are accepted. |
+| `CONTACT_RATE_LIMIT` | `5/3600` | Messages per IP (IPv6: per /64) per window, as `count/seconds`. |
+
+### Booking
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CALDAV_USERNAME`, `CALDAV_PASSWORD` | required if enabled | CalDAV login (Basic Auth). |
+| `CALDAV_BOOKABLE_URL` | required if enabled | Collection URL of the calendar with your open windows. |
+| `CALDAV_BUSY_URLS` | required if enabled | Collection URL(s), separated by spaces, whose events block time. |
+| `CALDAV_BOOKING_URL` | first busy URL | Collection URL bookings are written to. |
+| `MEETING_URL` | required if enabled | The video call link put into every invite. |
+| `BOOKING_TIME_ZONE` | `Europe/Vienna` | Your time zone: default for visitors, all-day events, your notifications. |
+| `SLOT_MINUTES` | `30` | Length of a call. |
+| `BUFFER_MINUTES` | `15` | Free time kept before and after each call. |
+| `MIN_NOTICE_HOURS` | `24` | Earliest bookable time, from now. |
+| `HORIZON_DAYS` | `28` | Latest bookable day, from today. |
+| `BOOKING_RATE_LIMIT` | `3/3600` | Bookings per IP (IPv6: per /64) per window, as `count/seconds`. |
+| `BOOKING_CONTACT_URL_DE`, `BOOKING_CONTACT_URL_EN` | unset | Your contact page, linked when no time is free or the calendar can't be reached. |
+
+**Hetzner webmail:** the CalDAV server is `https://webmail.your-server.de/rpc/calendars/<email>/<calendar>/`. Thunderbird shows a calendar's URL in its properties. The login is the mailbox address and its password.
+
+## Deployment
+
+The [`Dockerfile`](Dockerfile) builds a release on Debian slim; the container runs as `nobody`, listens on port 4000 and needs no volume.
+
+```sh
+docker build -t get-in-touch .
+docker run --init -p 127.0.0.1:4000:4000 --env-file .env get-in-touch
+```
+
+- Run it **behind a reverse proxy** with TLS (e.g. Coolify, Traefik, Caddy), and don't expose port 4000 directly: the service trusts `X-Forwarded-For` for the visitors' IPs (rate limits).
+- `GET /health` answers `200 ok` without logging. The image has a matching `HEALTHCHECK`.
+- `--init` (Coolify: "init" option) forwards signals and reaps zombie processes.
+- One instance only: rate limits and the booking queue live in memory.
+
+**Coolify:** create an application from the Git repository with the Dockerfile build pack, port 4000, your domain, and the environment variables above.
+
+## Development
+
+- `mix precommit` runs everything CI runs: compile with warnings as errors, unused deps, `hex.audit`, `deps.audit`, `format` (with Styler), `credo --strict` (with ExSlop), `sobelow`, `ex_dna` and the tests. It must pass before a commit.
+- Tests use a fake CalDAV server (`test/support/fake_caldav.ex`) and drive the pages with PhoenixTest.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(booking): …`, `fix(contact): …`). [`CHANGELOG.md`](CHANGELOG.md) is generated from them with [git-cliff](https://git-cliff.org/): `git cliff -o CHANGELOG.md`.
+- Translations: `mix gettext.extract --merge`, then fill in `priv/gettext/de/LC_MESSAGES/*.po`. A test fails on any untranslated German message.
+- [AGENTS.md](AGENTS.md) has the project rules (also for coding agents).
+
+Security issues: see [SECURITY.md](SECURITY.md).

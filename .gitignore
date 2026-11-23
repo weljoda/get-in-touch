@@ -44,3 +44,8 @@ PLAN.md
 
 # mise local overrides
 mise.local.toml
+
+# Local environment (secrets): never commit
+.env
+.env.*
+!.env.example
