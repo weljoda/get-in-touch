@@ -1,5 +1,16 @@
 import Config
 
+# The contact form redirects back to the stand-in form at /dev/contact.
+config :get_in_touch, GetInTouch.Contact.Config,
+  success_urls: %{
+    "de" => "http://localhost:4000/dev/contact?result=sent",
+    "en" => "http://localhost:4000/dev/contact?result=sent"
+  },
+  error_urls: %{
+    "de" => "http://localhost:4000/dev/contact?result=error",
+    "en" => "http://localhost:4000/dev/contact?result=error"
+  }
+
 # For development, we disable any cache and enable
 # debugging and code reloading.
 #
@@ -42,7 +53,7 @@ config :get_in_touch, GetInTouchWeb.Endpoint,
 # configured to run both http and https servers on
 # different ports.
 
-# Enable dev routes for the mailbox preview
+# Enable dev routes: mailbox preview and the stand-in contact form
 config :get_in_touch, dev_routes: true
 
 # Do not include metadata nor timestamps in development logs

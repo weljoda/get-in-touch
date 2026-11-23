@@ -123,6 +123,18 @@ if config_env() == :prod do
       ]
     end
 
+  # ## Contact form
+  #
+  # Raw values, parsed and checked at boot by GetInTouch.Contact.Config.
+  # The URLs are pages of the static site. CONTACT_ALLOWED_ORIGINS defaults to
+  # their origins; CONTACT_RATE_LIMIT is count/seconds per IP (default 5/3600).
+  config :get_in_touch, GetInTouch.Contact.Config,
+    enabled: System.get_env("CONTACT_ENABLED"),
+    success_urls: %{"de" => System.get_env("CONTACT_SUCCESS_URL_DE"), "en" => System.get_env("CONTACT_SUCCESS_URL_EN")},
+    error_urls: %{"de" => System.get_env("CONTACT_ERROR_URL_DE"), "en" => System.get_env("CONTACT_ERROR_URL_EN")},
+    allowed_origins: System.get_env("CONTACT_ALLOWED_ORIGINS"),
+    rate_limit: System.get_env("CONTACT_RATE_LIMIT")
+
   config :get_in_touch, GetInTouch.Mailer,
     adapter: Swoosh.Adapters.SMTP,
     relay: smtp_relay,
@@ -149,5 +161,7 @@ if config_env() == :prod do
 
   config :get_in_touch, :email,
     from_name: System.get_env("EMAIL_FROM_NAME", "get-in-touch"),
-    from_address: System.get_env("EMAIL_FROM_ADDRESS") || raise("environment variable EMAIL_FROM_ADDRESS is missing")
+    from_address: System.get_env("EMAIL_FROM_ADDRESS") || raise("environment variable EMAIL_FROM_ADDRESS is missing"),
+    # Where contact messages and booking notifications go. Unset: EMAIL_FROM_ADDRESS.
+    notify_address: System.get_env("NOTIFY_EMAIL")
 end

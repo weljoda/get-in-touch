@@ -31,6 +31,7 @@ msgstr ""
 msgid "Intro call"
 msgstr ""
 
+#: lib/get_in_touch/contact/notification.ex:37
 #: lib/get_in_touch_web/components/layouts.ex:36
 #, elixir-autogen, elixir-format
 msgid "Language"
@@ -39,4 +40,29 @@ msgstr ""
 #: lib/get_in_touch_web/components/core_components.ex:82
 #, elixir-autogen, elixir-format
 msgid "close"
+msgstr ""
+
+#: lib/get_in_touch/contact/notification.ex:26
+#, elixir-autogen, elixir-format
+msgid "Contact form: %{name}"
+msgstr ""
+
+#: lib/get_in_touch/contact/notification.ex:36
+#, elixir-autogen, elixir-format
+msgid "Email"
+msgstr ""
+
+#: lib/get_in_touch/contact/notification.ex:35
+#, elixir-autogen, elixir-format
+msgid "Name"
+msgstr ""
+
+#: lib/get_in_touch/contact/notification.ex:33
+#, elixir-autogen, elixir-format
+msgid "New message from the contact form."
+msgstr ""
+
+#: lib/get_in_touch/contact/notification.ex:44
+#, elixir-autogen, elixir-format
+msgid "Replying to this mail answers %{name}."
 msgstr ""

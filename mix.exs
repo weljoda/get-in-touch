@@ -56,6 +56,7 @@ defmodule GetInTouch.MixProject do
       {:gen_smtp, "~> 1.3"},
       {:req, "~> 0.5"},
       {:remote_ip, "~> 1.3"},
+      {:hammer, "~> 7.6"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},

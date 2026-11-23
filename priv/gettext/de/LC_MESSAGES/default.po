@@ -31,6 +31,7 @@ msgstr "Die Buchung ist bald möglich."
 msgid "Intro call"
 msgstr "Erstgespräch"
 
+#: lib/get_in_touch/contact/notification.ex:37
 #: lib/get_in_touch_web/components/layouts.ex:36
 #, elixir-autogen, elixir-format
 msgid "Language"
@@ -40,3 +41,28 @@ msgstr "Sprache"
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr "Schließen"
+
+#: lib/get_in_touch/contact/notification.ex:26
+#, elixir-autogen, elixir-format
+msgid "Contact form: %{name}"
+msgstr "Kontaktformular: %{name}"
+
+#: lib/get_in_touch/contact/notification.ex:36
+#, elixir-autogen, elixir-format
+msgid "Email"
+msgstr "E-Mail"
+
+#: lib/get_in_touch/contact/notification.ex:35
+#, elixir-autogen, elixir-format
+msgid "Name"
+msgstr "Name"
+
+#: lib/get_in_touch/contact/notification.ex:33
+#, elixir-autogen, elixir-format
+msgid "New message from the contact form."
+msgstr "Neue Nachricht über das Kontaktformular."
+
+#: lib/get_in_touch/contact/notification.ex:44
+#, elixir-autogen, elixir-format
+msgid "Replying to this mail answers %{name}."
+msgstr "Eine Antwort auf diese Mail geht direkt an %{name}."

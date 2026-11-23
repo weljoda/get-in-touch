@@ -5,14 +5,19 @@ defmodule GetInTouch.Application do
 
   use Application
 
+  alias GetInTouch.Contact
+  alias GetInTouchWeb.ContentSecurityPolicy
+
   @impl true
   def start(_type, _args) do
     # Fail at boot, not on the first request, when the env config is invalid.
-    _ = GetInTouchWeb.ContentSecurityPolicy.frame_ancestors!()
+    _ = ContentSecurityPolicy.frame_ancestors!()
+    _ = Contact.Config.fetch!()
 
     children = [
       GetInTouchWeb.Telemetry,
       {Phoenix.PubSub, name: GetInTouch.PubSub},
+      {GetInTouch.RateLimiter, clean_period: to_timeout(minute: 10)},
       # Start a worker by calling: GetInTouch.Worker.start_link(arg)
       # {GetInTouch.Worker, arg},
       # Start to serve requests, typically the last entry

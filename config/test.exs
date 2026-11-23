@@ -1,7 +1,14 @@
 import Config
 
+config :get_in_touch, GetInTouch.Contact.Config,
+  success_urls: %{"de" => "https://example.com/kontakt/danke", "en" => "https://example.com/en/contact/thanks"},
+  error_urls: %{"de" => "https://example.com/kontakt/fehler", "en" => "https://example.com/en/contact/error"}
+
 # In test we don't send emails
 config :get_in_touch, GetInTouch.Mailer, adapter: Swoosh.Adapters.Test
+
+# All test requests come from one address. A test of a limit switches it on.
+config :get_in_touch, GetInTouch.RateLimiter, enabled?: false
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.

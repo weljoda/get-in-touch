@@ -4,7 +4,7 @@ Self-hosted contact form + intro call booking for static websites (Phoenix, CalD
 
 ## Project guidelines
 
-- **No LiveView, no database.** Pages are controllers + HEEx and must work without JavaScript. The `phoenix_live_view` dependency is only there for HEEx function components. No Ecto, no Oban: the calendar (CalDAV) is the only store, mails and CalDAV writes run synchronously in the request.
+- **No LiveView, no database.** Pages are server-rendered with controllers + HEEx, plain forms and links. Use JavaScript (`assets/js/app.js`) where it makes sense, e.g. for the visitor's time zone. The `phoenix_live_view` dependency is only there for HEEx function components. No Ecto, no Oban: the calendar (CalDAV) is the only store, mails and CalDAV writes run synchronously in the request.
 - **Config is env-only** (`config/runtime.exs`), so anyone can run the service from the public repo. No personal values in the code.
 - **German + English from day one.** Every page, mail and redirect goes through Gettext (`de`, `en`; default `de`). Dates and times are formatted with `Localize` (e.g. `Localize.DateTime.to_string!/2`), never by hand.
 - Run `mix precommit` when you are done with all changes and fix everything it reports. It runs: compile with warnings as errors, unused deps, `hex.audit`, `deps.audit`, `format` (with Styler), `credo --strict` (with ExSlop), `sobelow --exit`, `ex_dna` and the tests.

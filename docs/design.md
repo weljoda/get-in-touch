@@ -10,7 +10,7 @@ Each feature can be switched off on its own. Nothing else is planned.
 ## Principles
 
 - **No database.** The CalDAV calendar is the only store. Contact messages are only mailed. Cancel links are signed tokens. Rate limits live in memory. The container is stateless: no volume, migrations or backups, and personal data only ends up in the calendar and the mailbox.
-- **No JavaScript required.** Pages are controllers + HEEx; every flow works with plain forms and links. JavaScript may only enhance a page.
+- **Server-rendered, JavaScript where it helps.** Pages are controllers + HEEx with plain forms and links; no LiveView. `assets/js/app.js` adds what a server can't know or do well, such as the visitor's time zone.
 - **Synchronous.** Mails and CalDAV writes happen in the request. If one fails, the visitor sees an error page right away. No job queue.
 - **Config from env only** (`config/runtime.exs`), so anyone can run it.
 - **German and English** everywhere: pages, mails, `.ics` invites, redirects.
@@ -94,7 +94,23 @@ POST   /cancel/:token              deletes the event; cancellation page
 
 ## Contact form
 
-The static site has a plain `<form method="post" action="https://<host>/contact">` with the fields `name`, `email`, `message`, a hidden `locale` (`de`/`en`), and the honeypot field `website`.
+The static site has a plain form:
+
+```html
+<form method="post" action="https://call.example.com/contact">
+  <input type="hidden" name="locale" value="en" />
+  <label>Name <input name="name" required maxlength="100" /></label>
+  <label>Email <input name="email" type="email" required /></label>
+  <label>Message <textarea name="message" required maxlength="5000"></textarea></label>
+  <!-- Honeypot: hidden from people (CSS, not type="hidden"), filled by bots. -->
+  <div style="display: none" aria-hidden="true">
+    <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <button type="submit">Send</button>
+</form>
+```
+
+The `required`/`maxlength` attributes matter: invalid input only gets the error redirect, without the typed text. In development, `/dev/contact` serves this form, and the mails show up in `/dev/mailbox`.
 
 1. **Origin check:** the `Origin` header must be one of `CONTACT_ALLOWED_ORIGINS`.
 2. **Honeypot:** a filled `website` field means a bot. The message is dropped, and the response is still the redirect to the success URL.
@@ -105,9 +121,11 @@ The static site has a plain `<form method="post" action="https://<host>/contact"
 
 The visitor gets **no copy** of the message: a form that mails arbitrary text to an address typed into it is a spam relay.
 
-A time trap (rejecting submits faster than a few seconds) would need a timestamp the static page can't sign without JavaScript. It is left out for now. If spam gets through, add ALTCHA (self-hosted proof of work).
+A time trap (rejecting submits faster than a few seconds) is left out: the static site would have to set the timestamp, so a bot can set it too. If spam gets through, add ALTCHA (self-hosted proof of work, a script on the static site).
 
-`/contact` can't use `protect_from_forgery`: the form is served by another site. The CSRF risk is low anyway: a forged submission can only send a message to the site owner, which anyone can do. Origin check, honeypot and rate limit cover the abuse cases. The pipeline carries a `# sobelow_skip ["Config.CSRF"]` comment saying so.
+`/contact` can't use `protect_from_forgery`: the form is served by another site. The CSRF risk is low anyway: a forged submission can only send a message to the site owner, which anyone can do. Origin check, honeypot and rate limit cover the abuse cases. The pipeline carries a `# sobelow_skip` comment saying so.
+
+The request body is limited to 100 kB (`Plug.Parsers`), only form encoding is parsed, and `name`, `email`, `message` are filtered from the logs.
 
 ## Booking
 
@@ -116,7 +134,7 @@ A time trap (rejecting submits faster than a few seconds) would need a timestamp
 - **Bookable windows** are normal events in the calendar at `CALDAV_BOOKABLE_URL`, one-off or recurring ("Tue + Thu 10:00–12:00").
 - **Busy time** is every event in the `CALDAV_BUSY_URLS` calendars, except events marked free (`TRANSP:TRANSPARENT`) or cancelled (`STATUS:CANCELLED`). All-day events (`VALUE=DATE`) block the whole day in `BOOKING_TIME_ZONE`.
 - **Slots:** each window, minus busy time, is cut into slots of `SLOT_MINUTES` from the window start, with `BUFFER_MINUTES` between them. A slot needs its buffer free too. Slots earlier than now + `MIN_NOTICE_HOURS` or later than `HORIZON_DAYS` are dropped.
-- All computation is in UTC. Times are shown in the visitor's zone (see open questions) and formatted with `Localize`.
+- All computation is in UTC. Times are formatted with `Localize` and shown in the visitor's time zone: `app.js` adds the browser's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) as `tz` parameter. Without it, or with an unknown zone, times are shown in `BOOKING_TIME_ZONE`, labelled with the zone, and a select on the page switches it.
 
 ### CalDAV requests
 
@@ -171,7 +189,5 @@ If the mail to the visitor fails after the event was written, the booking stands
 - Mails and `.ics` texts use the visitor's locale. Notifications to the site owner stay in one language and name the visitor's locale.
 
 ## Open questions
-
-- **Visitor time zone without JavaScript.** Times can be shown in `BOOKING_TIME_ZONE`, labelled with the zone, with a `tz` select on the day page to switch. A small `app.js` enhancement could preselect the browser's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`). To be decided before the booking pages are built.
 - **Busy calendars over `free-busy-query`.** `calendar-query` with `expand` is tested against Horde DAV. A `free-busy-query` would return less data, but whether the server supports it is untested.
 - **Recurring events with `TZID` across a DST change, and all-day events**, have not been tested against the server yet.

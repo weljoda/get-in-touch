@@ -21,10 +21,29 @@ defmodule GetInTouchWeb.Router do
     plug :assign_locale
   end
 
+  # The contact form is posted from the static site, another origin: there is
+  # no session and no CSRF token to check. The Origin check, the honeypot and
+  # the per-IP rate limit protect it instead (GetInTouchWeb.ContactController).
+  # A forged post could only send a message to the site owner, which anyone can.
+  # The CSP is set by GetInTouchWeb.ContentSecurityPolicy, as for :browser.
+  # sobelow_skip ["Config.CSRF", "Config.CSP"]
+  pipeline :contact do
+    plug :accepts, ["html"]
+    plug :put_secure_browser_headers
+    plug GetInTouchWeb.ContentSecurityPolicy
+    plug GetInTouchWeb.RequireFeature, :contact
+  end
+
   scope "/", GetInTouchWeb do
     pipe_through :browser
 
     get "/", PageController, :redirect_to_locale
+  end
+
+  scope "/", GetInTouchWeb do
+    pipe_through :contact
+
+    post "/contact", ContactController, :create
   end
 
   scope "/:locale", GetInTouchWeb do
@@ -33,12 +52,18 @@ defmodule GetInTouchWeb.Router do
     get "/", PageController, :home
   end
 
-  # Swoosh mailbox preview in development
+  # Development only: the Swoosh mailbox and a stand-in for the static site's contact form
   if Application.compile_env(:get_in_touch, :dev_routes) do
     scope "/dev" do
       pipe_through :browser
 
       forward "/mailbox", Plug.Swoosh.MailboxPreview
+    end
+
+    scope "/dev", GetInTouchWeb do
+      pipe_through :browser
+
+      get "/contact", DevContactController, :form
     end
   end
 

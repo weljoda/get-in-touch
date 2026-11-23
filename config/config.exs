@@ -45,7 +45,8 @@ config :get_in_touch, GetInTouchWeb.Gettext,
 # Sender of all mails. Set from env in prod (config/runtime.exs).
 config :get_in_touch, :email,
   from_name: "get-in-touch (dev)",
-  from_address: "get-in-touch@localhost"
+  from_address: "get-in-touch@localhost",
+  notify_address: "owner@localhost"
 
 config :get_in_touch,
   generators: [timestamp_type: :utc_datetime]
@@ -62,6 +63,9 @@ config :localize,
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]
+
+# Keep form contents out of the logs (Phoenix logs params at debug level).
+config :phoenix, :filter_parameters, ["password", "secret", "token", "name", "email", "message", "topic"]
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason

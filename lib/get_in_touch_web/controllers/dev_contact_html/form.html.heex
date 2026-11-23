@@ -1,0 +1,76 @@
+<Layouts.app flash={@flash}>
+  <section class="space-y-6">
+    <div class="space-y-2">
+      <h1 class="text-2xl font-semibold tracking-tight">Contact form (dev)</h1>
+      <p class="text-sm text-zinc-600">
+        Stands in for the form on the static site. Sent mails show up in
+        <%!-- Plain href: the dev routes do not exist in other environments. --%>
+        <a href="/dev/mailbox" class="underline hover:text-zinc-900">/dev/mailbox</a>.
+      </p>
+    </div>
+
+    <p
+      :if={@result == "sent"}
+      id="contact-result-sent"
+      class="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+    >
+      Redirected to the success URL.
+    </p>
+    <p
+      :if={@result == "error"}
+      id="contact-result-error"
+      class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800"
+    >
+      Redirected to the error URL.
+    </p>
+
+    <%!-- A plain form, exactly like the static site has it: no CSRF token, no <.form>. --%>
+    <form id="contact-form" method="post" action={~p"/contact"} class="space-y-4">
+      <label class="block space-y-1">
+        <span class="text-sm font-medium">Language</span>
+        <select name="locale" class="block w-full rounded-md border border-zinc-300 px-3 py-2">
+          <option value="de">de</option>
+          <option value="en">en</option>
+        </select>
+      </label>
+      <label class="block space-y-1">
+        <span class="text-sm font-medium">Name</span>
+        <input
+          name="name"
+          required
+          maxlength="100"
+          class="block w-full rounded-md border border-zinc-300 px-3 py-2"
+        />
+      </label>
+      <label class="block space-y-1">
+        <span class="text-sm font-medium">Email</span>
+        <input
+          name="email"
+          type="email"
+          required
+          class="block w-full rounded-md border border-zinc-300 px-3 py-2"
+        />
+      </label>
+      <label class="block space-y-1">
+        <span class="text-sm font-medium">Message</span>
+        <textarea
+          name="message"
+          required
+          maxlength="5000"
+          rows="5"
+          class="block w-full rounded-md border border-zinc-300 px-3 py-2"
+        ></textarea>
+      </label>
+      <%!-- Honeypot: hidden from people, filled by bots. --%>
+      <div class="hidden" aria-hidden="true">
+        <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <button
+        type="submit"
+        class="rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-700"
+      >
+        Send
+      </button>
+    </form>
+  </section>
+</Layouts.app>

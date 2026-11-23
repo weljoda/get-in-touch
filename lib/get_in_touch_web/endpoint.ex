@@ -45,10 +45,11 @@ defmodule GetInTouchWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
+  # Only HTML forms post to this app, and none of them carries much text.
   plug Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
+    parsers: [:urlencoded],
     pass: ["*/*"],
-    json_decoder: Phoenix.json_library()
+    length: 100_000
 
   plug Plug.MethodOverride
   plug Plug.Head
