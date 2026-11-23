@@ -1,0 +1,33 @@
+<Layouts.app flash={@flash} locale={@locale}>
+  <div id="booking-confirm" class="space-y-8">
+    <header class="space-y-4">
+      <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">{gettext("Book this call?")}</h1>
+      <.slot_summary start={@start} time_zone={@time_zone} locale={@locale} minutes={@config.slot_minutes} />
+    </header>
+
+    <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+      <dt class="text-zinc-500">{gettext("Name")}</dt>
+      <dd class="text-zinc-900">{@request.name}</dd>
+      <dt class="text-zinc-500">{gettext("Email")}</dt>
+      <dd class="text-zinc-900">{@request.email}</dd>
+      <dt :if={@request.topic != ""} class="text-zinc-500">{gettext("Topic")}</dt>
+      <dd :if={@request.topic != ""} class="whitespace-pre-line text-zinc-900">{@request.topic}</dd>
+    </dl>
+
+    <.form for={%{}} as={:booking} id="booking-confirm-form" action={~p"/#{@locale}/bookings"} data-submit-once>
+      <input type="hidden" name="booking[name]" value={@request.name} />
+      <input type="hidden" name="booking[email]" value={@request.email} />
+      <input type="hidden" name="booking[topic]" value={@request.topic} />
+      <input type="hidden" name="booking[start]" value={DateTime.to_iso8601(@start)} />
+      <input type="hidden" name="booking[tz]" value={@time_zone} />
+      <div class="flex flex-wrap items-center gap-4">
+        <.button variant="primary" id="booking-submit" data-busy-label={gettext("Booking…")}>
+          {gettext("Book now")}
+        </.button>
+        <.back_link href={~p"/#{@locale}/book?#{slot_params(@start, @time_zone)}"}>
+          {gettext("Change details")}
+        </.back_link>
+      </div>
+    </.form>
+  </div>
+</Layouts.app>

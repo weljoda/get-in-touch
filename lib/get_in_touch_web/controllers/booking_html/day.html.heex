@@ -1,0 +1,35 @@
+<Layouts.app flash={@flash} locale={@locale}>
+  <div id="booking-day" data-time-zone-auto class="space-y-8">
+    <.back_link href={~p"/#{@locale}?#{%{tz: @time_zone}}"}>{gettext("All days")}</.back_link>
+
+    <header class="space-y-3">
+      <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">
+        {Format.day(@date, @time_zone, @locale)}
+      </h1>
+      <.time_zone_picker
+        time_zone={@time_zone}
+        options={@time_zones}
+        action={~p"/#{@locale}/days/#{Date.to_iso8601(@date)}"}
+      />
+    </header>
+
+    <section :if={@slots != []} aria-labelledby="slots-heading" class="space-y-3">
+      <h2 id="slots-heading" class="text-sm font-semibold text-zinc-900">{gettext("Pick a time")}</h2>
+      <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <li :for={start <- @slots}>
+          <a
+            id={"slot-#{DateTime.to_unix(start)}"}
+            href={~p"/#{@locale}/book?#{slot_params(start, @time_zone)}"}
+            class="block rounded-xl border border-zinc-200 px-3 py-3 text-center font-semibold text-zinc-900 transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-sm"
+          >
+            {Format.time(start, @time_zone, @locale)}
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <p :if={@slots == []} id="no-slots" class="rounded-xl bg-zinc-50 px-5 py-4 text-zinc-700 ring-1 ring-zinc-200">
+      {gettext("No free times left on this day.")}
+    </p>
+  </div>
+</Layouts.app>

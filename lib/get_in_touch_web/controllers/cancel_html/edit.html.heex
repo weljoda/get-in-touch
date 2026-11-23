@@ -1,0 +1,16 @@
+<Layouts.app flash={@flash} locale={@locale} language_switch={false}>
+  <div id="cancel-confirm" class="space-y-4">
+    <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">
+      {gettext("Cancel your intro call?")}
+    </h1>
+    <.slot_summary
+      start={@booking.start}
+      time_zone={@booking.time_zone}
+      locale={@locale}
+      minutes={div(DateTime.diff(@booking.end, @booking.start), 60)}
+    />
+    <.form for={%{}} id="cancel-form" action={~p"/cancel/#{@token}"} data-submit-once class="pt-4">
+      <.button variant="primary" id="cancel-submit" data-busy-label={gettext("Cancelling…")}>{gettext("Cancel the call")}</.button>
+    </.form>
+  </div>
+</Layouts.app>

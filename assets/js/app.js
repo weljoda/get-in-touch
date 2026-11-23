@@ -88,3 +88,33 @@ document.querySelectorAll("[role=alert][data-flash]").forEach((el) => {
     el.setAttribute("hidden", "")
   })
 })
+
+// Booking pages: show times in the visitor's time zone. Without JavaScript the
+// server shows its own zone; with it, the browser's zone is added as ?tz=… once,
+// and the server keeps it in every link from there on.
+if (document.querySelector("[data-time-zone-auto]")) {
+  const url = new URL(window.location.href)
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (zone && !url.searchParams.has("tz")) {
+    url.searchParams.set("tz", zone)
+    window.location.replace(url)
+  }
+}
+
+// The time zone select applies on change; its button is for browsers without JavaScript.
+document.querySelectorAll("select[data-auto-submit]").forEach((select) => {
+  select.form.querySelector("[data-auto-submit-hide]")?.setAttribute("hidden", "")
+  select.addEventListener("change", () => select.form.submit())
+})
+
+// Forms that must not be sent twice (booking, cancelling): disable the button
+// on submit and show its busy label.
+document.querySelectorAll("form[data-submit-once]").forEach((form) => {
+  form.addEventListener("submit", () => {
+    const button = form.querySelector("button")
+    if (!button) return
+    button.disabled = true
+    if (button.dataset.busyLabel) button.textContent = button.dataset.busyLabel
+  })
+})
+

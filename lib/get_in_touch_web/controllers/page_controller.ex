@@ -11,9 +11,4 @@ defmodule GetInTouchWeb.PageController do
     |> put_resp_header("vary", "accept-language")
     |> redirect(to: ~p"/#{locale}")
   end
-
-  @doc "`/:locale`: start page. Becomes step 1 of the booking flow."
-  def home(conn, _params) do
-    render(conn, :home)
-  end
 end

@@ -79,7 +79,7 @@ POST   /contact                    contact form from the static site       [:con
 GET    /                           302 to /de or /en (Accept-Language)      [:browser]
 GET    /:locale                    step 1: days with free slots
 GET    /:locale/days/:date         step 2: free slots of one day (?tz=…)
-GET    /:locale/book?start=…       step 3: name, email, topic
+GET    /:locale/book?start=…       step 3: name, email, topic (optional)
 POST   /:locale/book               validates; step 4: summary + confirm button
 POST   /:locale/bookings           writes the booking; 303 to the confirmation
 GET    /:locale/bookings/:token    confirmation page
@@ -162,13 +162,14 @@ All requests use `Req` with Basic Auth.
 
 `Depth: 1`. From every expanded `VEVENT` only `DTSTART`, `DTEND` (or `DURATION`), `TRANSP` and `STATUS` are read. **`RECURRENCE-ID` is ignored:** Horde DAV (SabreDAV 1.8, Hetzner webmail) returns it as floating local time, which violates RFC 4791.
 
-**Booking:** `PUT <CALDAV_BOOKING_URL>/<uid>.ics` with `If-None-Match: *` and `Content-Type: text/calendar; charset=utf-8`.
+**Booking:** `PUT <CALDAV_BOOKING_URL>/get-in-touch-<UTC start>.ics` (e.g. `get-in-touch-20261204T090000Z.ics`) with `If-None-Match: *` and `Content-Type: text/calendar; charset=utf-8`. Never retried: a retry after a lost answer would find its own event.
 
-- The UID is derived from the slot start: `slot-<first 16 hex chars of sha256(UTC start)>@<PHX_HOST>`. A second booking of the same slot targets the same resource, and the server rejects it with **412**: the visitor sees "this slot was just taken".
+- **The resource name comes from the slot**, so a second booking of the same slot targets the same resource, and the server rejects it with **412**: the visitor sees "this time is no longer available".
+- **The UID is random per booking** (`<32 hex>@<PHX_HOST>`). After a cancellation the slot can be booked again; the new booking gets the same resource name but another UID, so the first visitor's old cancel link can't cancel it (see "Cancelling").
 - A single process (`GenServer`) handles bookings one at a time: it re-reads busy time for the slot and only then sends the `PUT`. That closes the gap between checking and writing, for example for overlapping slots from overlapping windows. One instance, low traffic: no lock beyond that is needed.
-- The stored event has summary, the visitor's name, email and topic in the description, and `MEETING_URL` as location. It carries **no `ATTENDEE`**, so a server with CalDAV scheduling doesn't send invites of its own.
+- The stored event (in the owner's locale) has the visitor's name, email, locale, time zone and topic in the description, and `MEETING_URL` as location. Name, email, locale and time zone are also in `X-GET-IN-TOUCH-*` properties, read back when cancelling. It carries **no `ATTENDEE`**, so a server with CalDAV scheduling doesn't send invites of its own.
 
-**Cancelling:** `DELETE <event href>`. `204` means cancelled, `404` means already gone: the page says "already cancelled".
+**Cancelling:** `GET <event href>` first: the event must still carry the token's UID. Then `DELETE` with `If-Match: <ETag>`. A missing event or another UID means "already cancelled". If the `X-GET-IN-TOUCH-*` properties got lost (e.g. the event was edited in a calendar app), the event is still deleted and the owner notified, but the visitor gets no cancellation mail.
 
 ### Mails
 
@@ -180,7 +181,11 @@ If the mail to the visitor fails after the event was written, the booking stands
 
 ### Cancel token
 
-`Phoenix.Token.sign(endpoint, "booking", %{href, uid, start, locale})`. The page rejects a token whose slot has already started. Tokens are signed, not encrypted: they contain no personal data.
+`Phoenix.Token.sign(endpoint, "booking", %{href, uid, start, locale, time_zone})`. The same token is in the confirmation page URL (`/:locale/bookings/:token`) and the cancel link. Pages reject a token whose slot has already started. Tokens are signed, not encrypted: they contain no name or email.
+
+### Checking a CalDAV server
+
+`mix get_in_touch.calendar` reads the calendars with the `CALDAV_*` settings from the environment and prints windows, busy time and free slots in the booking time zone. Nothing is written. In development, the dev server also uses the real calendar when `CALDAV_USERNAME` is set; otherwise booking is off there.
 
 ## Internationalization
 
@@ -190,4 +195,4 @@ If the mail to the visitor fails after the event was written, the booking stands
 
 ## Open questions
 - **Busy calendars over `free-busy-query`.** `calendar-query` with `expand` is tested against Horde DAV. A `free-busy-query` would return less data, but whether the server supports it is untested.
-- **Recurring events with `TZID` across a DST change, and all-day events**, have not been tested against the server yet.
+- **Recurring events with `TZID` across a DST change, and all-day events**, have not been tested against the server yet. The parsing is covered by tests; `mix get_in_touch.calendar` shows what a real server returns.

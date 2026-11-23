@@ -1,0 +1,11 @@
+<Layouts.app flash={@flash} locale={@locale}>
+  <div id="booking-unavailable" class="space-y-4">
+    <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">
+      {gettext("This time is no longer available")}
+    </h1>
+    <p class="text-zinc-700">
+      {gettext("Someone was quicker, or the time was just blocked. Please pick another one.")}
+    </p>
+    <.back_link href={~p"/#{@locale}?#{%{tz: @time_zone}}"}>{gettext("All days")}</.back_link>
+  </div>
+</Layouts.app>

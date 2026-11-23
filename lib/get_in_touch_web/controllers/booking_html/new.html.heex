@@ -1,0 +1,34 @@
+<Layouts.app flash={@flash} locale={@locale}>
+  <div id="booking-details" data-time-zone-auto class="space-y-8">
+    <.back_link href={
+      ~p"/#{@locale}/days/#{Date.to_iso8601(Format.local_date(@start, @time_zone))}?#{%{tz: @time_zone}}"
+    }>
+      {gettext("Other times")}
+    </.back_link>
+
+    <header class="space-y-4">
+      <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">{gettext("Your details")}</h1>
+      <.slot_summary start={@start} time_zone={@time_zone} locale={@locale} minutes={@config.slot_minutes} />
+    </header>
+
+    <.form for={@form} id="booking-form" action={~p"/#{@locale}/book"}>
+      <input type="hidden" name="booking[start]" value={DateTime.to_iso8601(@start)} />
+      <input type="hidden" name="booking[tz]" value={@time_zone} />
+      <.input field={@form[:name]} label={gettext("Name")} required maxlength="100" autocomplete="name" />
+      <.input field={@form[:email]} type="email" label={gettext("Email")} required autocomplete="email" />
+      <.input
+        field={@form[:topic]}
+        type="textarea"
+        rows="4"
+        maxlength="1000"
+        label={gettext("What would you like to talk about? (optional)")}
+      />
+      <p class="mb-6 text-sm text-zinc-500">
+        {gettext(
+          "Your details are only used for this call: they go into my calendar and the confirmation mail, nowhere else."
+        )}
+      </p>
+      <.button variant="primary" id="booking-continue">{gettext("Continue")}</.button>
+    </.form>
+  </div>
+</Layouts.app>

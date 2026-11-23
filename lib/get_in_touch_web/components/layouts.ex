@@ -27,13 +27,14 @@ defmodule GetInTouchWeb.Layouts do
   """
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :locale, :string, default: nil, doc: "the locale of the page; without one, no language switch"
+  attr :language_switch, :boolean, default: true, doc: "false for pages that only exist in one language"
 
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
     <header class="px-4 py-6 sm:px-6 lg:px-8">
-      <nav :if={@locale} class="mx-auto flex max-w-2xl justify-end" aria-label={gettext("Language")}>
+      <nav :if={@locale && @language_switch} class="mx-auto flex max-w-2xl justify-end" aria-label={gettext("Language")}>
         <ul class="flex gap-3 text-sm">
           <li :for={{code, name} <- [{"de", "Deutsch"}, {"en", "English"}]}>
             <a

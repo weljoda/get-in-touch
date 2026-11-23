@@ -14,6 +14,10 @@ defmodule GetInTouchWeb.Router do
     plug GetInTouchWeb.ContentSecurityPolicy
   end
 
+  pipeline :booking do
+    plug GetInTouchWeb.RequireFeature, :booking
+  end
+
   # Booking pages: /de/…, /en/…. An unsupported locale is a 404.
   pipeline :localized do
     plug GetInTouchWeb.RequireLocale
@@ -35,9 +39,11 @@ defmodule GetInTouchWeb.Router do
   end
 
   scope "/", GetInTouchWeb do
-    pipe_through :browser
+    pipe_through [:browser, :booking]
 
     get "/", PageController, :redirect_to_locale
+    get "/cancel/:token", CancelController, :edit
+    post "/cancel/:token", CancelController, :delete
   end
 
   scope "/", GetInTouchWeb do
@@ -47,9 +53,14 @@ defmodule GetInTouchWeb.Router do
   end
 
   scope "/:locale", GetInTouchWeb do
-    pipe_through [:browser, :localized]
+    pipe_through [:browser, :booking, :localized]
 
-    get "/", PageController, :home
+    get "/", BookingController, :index
+    get "/days/:date", BookingController, :day
+    get "/book", BookingController, :new
+    post "/book", BookingController, :confirm
+    post "/bookings", BookingController, :create
+    get "/bookings/:token", BookingController, :show
   end
 
   # Development only: the Swoosh mailbox and a stand-in for the static site's contact form

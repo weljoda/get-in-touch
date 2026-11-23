@@ -42,5 +42,7 @@ config :phoenix,
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
+config :phoenix_test, :endpoint, GetInTouchWeb.Endpoint
+
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false

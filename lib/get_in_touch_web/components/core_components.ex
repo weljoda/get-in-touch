@@ -64,13 +64,13 @@ defmodule GetInTouchWeb.CoreComponents do
       id={@id}
       data-flash
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="mx-auto mb-6 max-w-2xl px-4 sm:px-6 lg:px-8"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "flex gap-3 rounded-lg px-4 py-3 text-sm",
+        @kind == :info && "bg-emerald-50 text-emerald-900",
+        @kind == :error && "bg-red-50 text-red-900"
       ]}>
         <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
         <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
@@ -78,10 +78,6 @@ defmodule GetInTouchWeb.CoreComponents do
           <p :if={@title} class="font-semibold">{@title}</p>
           <p>{msg}</p>
         </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
-        </button>
       </div>
     </div>
     """
@@ -102,11 +98,18 @@ defmodule GetInTouchWeb.CoreComponents do
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{
+      "primary" => "bg-zinc-900 text-white hover:bg-zinc-700",
+      nil => "bg-white text-zinc-900 ring-1 ring-inset ring-zinc-300 hover:bg-zinc-50"
+    }
 
     assigns =
       assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
+        [
+          "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold",
+          "cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900",
+          Map.fetch!(variants, assigns[:variant])
+        ]
       end)
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
@@ -211,7 +214,7 @@ defmodule GetInTouchWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-4">
       <label for={@id}>
         <input
           type="hidden"
@@ -220,14 +223,14 @@ defmodule GetInTouchWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
+        <span class="flex items-center gap-2 text-sm text-zinc-900">
           <input
             type="checkbox"
             id={@id}
             name={@name}
             value="true"
             checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
+            class={@class || "size-4 rounded border-zinc-300"}
             {@rest}
           />{@label}
         </span>
@@ -239,13 +242,17 @@ defmodule GetInTouchWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-4">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-1.5 block text-sm font-medium text-zinc-900">{@label}</span>
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[
+            @class ||
+              "block w-full rounded-lg border px-3 py-2 text-zinc-900 shadow-xs transition-colors focus:outline-2 focus:outline-offset-0 focus:outline-zinc-900 bg-white",
+            if(@errors != [], do: @error_class || "border-red-500", else: "border-zinc-300")
+          ]}
           multiple={@multiple}
           {@rest}
         >
@@ -260,15 +267,16 @@ defmodule GetInTouchWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-4">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-1.5 block text-sm font-medium text-zinc-900">{@label}</span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            @class ||
+              "block w-full rounded-lg border px-3 py-2 text-zinc-900 shadow-xs transition-colors focus:outline-2 focus:outline-offset-0 focus:outline-zinc-900",
+            if(@errors != [], do: @error_class || "border-red-500", else: "border-zinc-300")
           ]}
           {@rest}
         >{Form.normalize_value("textarea", @value)}</textarea>
@@ -281,17 +289,18 @@ defmodule GetInTouchWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-4">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-1.5 block text-sm font-medium text-zinc-900">{@label}</span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class ||
+              "block w-full rounded-lg border px-3 py-2 text-zinc-900 shadow-xs transition-colors focus:outline-2 focus:outline-offset-0 focus:outline-zinc-900",
+            if(@errors != [], do: @error_class || "border-red-500", else: "border-zinc-300")
           ]}
           {@rest}
         />
@@ -304,7 +313,7 @@ defmodule GetInTouchWeb.CoreComponents do
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
+    <p class="mt-1.5 flex gap-2 items-center text-sm text-red-700">
       <.icon name="hero-exclamation-circle" class="size-5" />
       {render_slot(@inner_block)}
     </p>

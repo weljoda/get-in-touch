@@ -22,6 +22,11 @@ defmodule GetInTouchWeb.PageControllerTest do
   end
 
   describe "GET /:locale" do
+    setup do
+      GetInTouch.FakeCalDAV |> start_supervised!() |> GetInTouch.FakeCalDAV.stub()
+      :ok
+    end
+
     test "renders German", %{conn: conn} do
       html = conn |> get(~p"/de") |> html_response(200)
 

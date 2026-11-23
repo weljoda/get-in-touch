@@ -40,6 +40,13 @@ defmodule GetInTouchWeb.ContactLimitsTest do
     assert conn |> post_form({0x2001, 0xDB8, prefix, 1, 0, 0, 0, 2}) |> redirected_to(303) =~ "/error"
   end
 
+  test "booking switched off: its pages are 404", %{conn: conn} do
+    put_app_env(GetInTouch.Booking.Config, enabled: "false")
+
+    assert conn |> get(~p"/en") |> response(404)
+    assert conn |> get(~p"/") |> response(404)
+  end
+
   test "switched off, /contact is a 404", %{conn: conn} do
     put_app_env(Config, enabled: "false")
 
