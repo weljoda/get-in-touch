@@ -21,6 +21,7 @@ defmodule GetInTouch.Application do
       {Phoenix.PubSub, name: GetInTouch.PubSub},
       {GetInTouch.RateLimiter, clean_period: to_timeout(minute: 10)},
       GetInTouch.Booking.Writer,
+      GetInTouch.Booking.SlotCache,
       # Start a worker by calling: GetInTouch.Worker.start_link(arg)
       # {GetInTouch.Worker, arg},
       # Start to serve requests, typically the last entry

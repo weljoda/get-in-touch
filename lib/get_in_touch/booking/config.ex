@@ -18,6 +18,7 @@ defmodule GetInTouch.Booking.Config do
     :busy_urls,
     :booking_url,
     :meeting_url,
+    contact_urls: %{},
     time_zone: "Europe/Vienna",
     slot_minutes: 30,
     buffer_minutes: 15,
@@ -34,6 +35,7 @@ defmodule GetInTouch.Booking.Config do
           busy_urls: [String.t()] | nil,
           booking_url: String.t() | nil,
           meeting_url: String.t() | nil,
+          contact_urls: %{String.t() => String.t()},
           time_zone: String.t(),
           slot_minutes: pos_integer(),
           buffer_minutes: non_neg_integer(),
@@ -67,6 +69,7 @@ defmodule GetInTouch.Booking.Config do
             else: collection_url!(raw[:booking_url], "CALDAV_BOOKING_URL")
           ),
         meeting_url: EnvValue.url!(raw[:meeting_url], "MEETING_URL", @context),
+        contact_urls: contact_urls!(raw[:contact_urls] || %{}),
         time_zone: time_zone!(raw[:time_zone]),
         slot_minutes: EnvValue.positive_integer!(raw[:slot_minutes], "SLOT_MINUTES", 30),
         buffer_minutes: EnvValue.non_negative_integer!(raw[:buffer_minutes], "BUFFER_MINUTES", 15),
@@ -84,6 +87,14 @@ defmodule GetInTouch.Booking.Config do
   defp collection_url!(value, name) do
     url = EnvValue.url!(value, name, @context)
     if String.ends_with?(url, "/"), do: url, else: url <> "/"
+  end
+
+  # Optional: where the pages send visitors when no time fits (the contact page
+  # of the static site). Locales without a URL get no link.
+  defp contact_urls!(urls) do
+    for {locale, url} <- urls, url not in [nil, ""], into: %{} do
+      {locale, EnvValue.url!(url, "BOOKING_CONTACT_URL_#{String.upcase(locale)}", @context)}
+    end
   end
 
   defp time_zone!(value) when value in [nil, ""], do: "Europe/Vienna"

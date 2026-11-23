@@ -11,7 +11,7 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/get_in_touch_web/components/core_components.ex:377
+#: lib/get_in_touch_web/components/core_components.ex:383
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Aktionen"
@@ -27,7 +27,7 @@ msgid "Intro call"
 msgstr "Erstgespräch"
 
 #: lib/get_in_touch/booking/invite.ex:27
-#: lib/get_in_touch/booking/mails.ex:109
+#: lib/get_in_touch/booking/mails.ex:111
 #: lib/get_in_touch/contact/notification.ex:37
 #: lib/get_in_touch_web/components/layouts.ex:37
 #, elixir-autogen, elixir-format
@@ -40,19 +40,19 @@ msgid "Contact form: %{name}"
 msgstr "Kontaktformular: %{name}"
 
 #: lib/get_in_touch/booking/invite.ex:26
-#: lib/get_in_touch/booking/mails.ex:108
+#: lib/get_in_touch/booking/mails.ex:110
 #: lib/get_in_touch/contact/notification.ex:36
 #: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:11
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:16
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr "E-Mail"
 
 #: lib/get_in_touch/booking/invite.ex:25
-#: lib/get_in_touch/booking/mails.ex:107
+#: lib/get_in_touch/booking/mails.ex:109
 #: lib/get_in_touch/contact/notification.ex:35
 #: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:9
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:15
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "Name"
@@ -85,7 +85,7 @@ msgid "A free %{minutes}-minute video call to get to know each other and talk ab
 msgstr "Ein kostenloses Videogespräch von %{minutes} Minuten, um uns kennenzulernen und über dein Projekt zu sprechen."
 
 #: lib/get_in_touch_web/controllers/booking_html/day.html.heex:3
-#: lib/get_in_touch_web/controllers/booking_html/unavailable.html.heex:5
+#: lib/get_in_touch_web/controllers/booking_html/unavailable.html.heex:9
 #, elixir-autogen, elixir-format
 msgid "All days"
 msgstr "Alle Tage"
@@ -105,17 +105,17 @@ msgstr "Dieses Gespräch buchen?"
 msgid "Booking…"
 msgstr "Wird gebucht …"
 
-#: lib/get_in_touch_web/controllers/booking_html/show.html.heex:23
+#: lib/get_in_touch_web/controllers/booking_html/show.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Can't make it? Cancel the call"
 msgstr "Du kannst nicht? Gespräch absagen"
 
-#: lib/get_in_touch_web/controllers/cancel_html/edit.html.heex:6
+#: lib/get_in_touch_web/controllers/cancel_html/edit.html.heex:13
 #, elixir-autogen, elixir-format
 msgid "Cancel the call"
 msgstr "Gespräch absagen"
 
-#: lib/get_in_touch_web/controllers/cancel_html/edit.html.heex:3
+#: lib/get_in_touch_web/controllers/cancel_html/edit.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Cancel your intro call?"
 msgstr "Erstgespräch absagen?"
@@ -125,7 +125,7 @@ msgstr "Erstgespräch absagen?"
 msgid "Cancelled: intro call %{moment}"
 msgstr "Abgesagt: Erstgespräch %{moment}"
 
-#: lib/get_in_touch_web/controllers/cancel_html/edit.html.heex:6
+#: lib/get_in_touch_web/controllers/cancel_html/edit.html.heex:13
 #, elixir-autogen, elixir-format
 msgid "Cancelling…"
 msgstr "Wird abgesagt …"
@@ -135,7 +135,7 @@ msgstr "Wird abgesagt …"
 msgid "Change details"
 msgstr "Angaben ändern"
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:29
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "Continue"
 msgstr "Weiter"
@@ -150,12 +150,12 @@ msgstr "Hallo %{name},\n\ndein Erstgespräch ist gebucht:\n\n%{moment}\n\nVideog
 msgid "Hello %{name},\n\nyour intro call on %{moment} is cancelled.\n"
 msgstr "Hallo %{name},\n\ndein Erstgespräch am %{moment} ist abgesagt.\n"
 
-#: lib/get_in_touch/booking/mails.ex:86
+#: lib/get_in_touch/booking/mails.ex:87
 #, elixir-autogen, elixir-format
 msgid "Intro call booked: %{name}, %{moment}"
 msgstr "Erstgespräch gebucht: %{name}, %{moment}"
 
-#: lib/get_in_touch/booking/mails.ex:98
+#: lib/get_in_touch/booking/mails.ex:100
 #, elixir-autogen, elixir-format
 msgid "Intro call cancelled: %{name}, %{moment}"
 msgstr "Erstgespräch abgesagt: %{name}, %{moment}"
@@ -175,7 +175,7 @@ msgstr "Erstgespräch: %{name}"
 msgid "No free times left on this day."
 msgstr "An diesem Tag ist nichts mehr frei."
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:4
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "Other times"
 msgstr "Andere Zeiten"
@@ -190,37 +190,37 @@ msgstr "Wähle einen Tag"
 msgid "Pick a time"
 msgstr "Wähle eine Uhrzeit"
 
-#: lib/get_in_touch_web/controllers/booking_controller.ex:121
+#: lib/get_in_touch_web/controllers/booking_controller.ex:132
 #, elixir-autogen, elixir-format
 msgid "Please enter a valid email address."
 msgstr "Bitte gib eine gültige E-Mail-Adresse ein."
 
-#: lib/get_in_touch_web/controllers/booking_controller.ex:120
+#: lib/get_in_touch_web/controllers/booking_controller.ex:131
 #, elixir-autogen, elixir-format
 msgid "Please enter your name (up to 100 characters)."
 msgstr "Bitte gib deinen Namen ein (bis zu 100 Zeichen)."
 
-#: lib/get_in_touch_web/controllers/booking_controller.ex:122
+#: lib/get_in_touch_web/controllers/booking_controller.ex:133
 #, elixir-autogen, elixir-format
 msgid "Please keep the topic under 1000 characters."
 msgstr "Bitte halte das Thema unter 1000 Zeichen."
 
-#: lib/get_in_touch_web/controllers/booking_html/calendar_error.html.heex:4
+#: lib/get_in_touch_web/controllers/booking_html/calendar_error.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "Please try again in a few minutes, or get in touch in writing."
 msgstr "Bitte versuch es in ein paar Minuten noch einmal, oder schreib mir."
 
-#: lib/get_in_touch_web/controllers/booking_html.ex:32
+#: lib/get_in_touch_web/controllers/booking_html.ex:36
 #, elixir-autogen, elixir-format
 msgid "Show"
 msgstr "Anzeigen"
 
-#: lib/get_in_touch_web/controllers/booking_html/unavailable.html.heex:4
+#: lib/get_in_touch_web/controllers/booking_html/unavailable.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Someone was quicker, or the time was just blocked. Please pick another one."
 msgstr "Jemand war schneller, oder die Zeit wurde gerade blockiert. Bitte wähle eine andere."
 
-#: lib/get_in_touch_web/controllers/booking_html/calendar_error.html.heex:3
+#: lib/get_in_touch_web/controllers/booking_html/calendar_error.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "The calendar can't be reached right now"
 msgstr "Der Kalender ist gerade nicht erreichbar"
@@ -235,24 +235,24 @@ msgstr "In den nächsten Wochen ist nichts frei. Bitte schreib mir stattdessen."
 msgid "There were too many bookings from your network. Please try again later."
 msgstr "Aus deinem Netzwerk kamen zu viele Buchungen. Bitte versuch es später noch einmal."
 
-#: lib/get_in_touch_web/controllers/booking_html/past.html.heex:3
-#: lib/get_in_touch_web/controllers/cancel_html/past.html.heex:3
+#: lib/get_in_touch_web/controllers/booking_html/past.html.heex:4
+#: lib/get_in_touch_web/controllers/cancel_html/past.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "This call has already taken place"
 msgstr "Dieses Gespräch hat schon stattgefunden"
 
-#: lib/get_in_touch_web/controllers/cancel_html/already_cancelled.html.heex:3
+#: lib/get_in_touch_web/controllers/cancel_html/already_cancelled.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "This call is already cancelled"
 msgstr "Dieses Gespräch ist schon abgesagt"
 
-#: lib/get_in_touch_web/controllers/booking_html/unavailable.html.heex:3
+#: lib/get_in_touch_web/controllers/booking_html/unavailable.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "This time is no longer available"
 msgstr "Diese Zeit ist nicht mehr frei"
 
 #: lib/get_in_touch/booking/invite.ex:28
-#: lib/get_in_touch/booking/mails.ex:110
+#: lib/get_in_touch/booking/mails.ex:112
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr "Zeitzone"
@@ -282,22 +282,22 @@ msgstr "Videogespräch:"
 msgid "Video call: %{meeting_url}\n\nTo cancel: %{cancel_url}"
 msgstr "Videogespräch: %{meeting_url}\n\nAbsagen: %{cancel_url}"
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:22
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "What would you like to talk about? (optional)"
 msgstr "Worüber möchtest du sprechen? (optional)"
 
-#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:4
+#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "You will get a confirmation by mail. Thanks for letting me know."
 msgstr "Du bekommst eine Bestätigung per Mail. Danke, dass du Bescheid gibst."
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:8
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Your details"
 msgstr "Deine Angaben"
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:25
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Your details are only used for this call: they go into my calendar and the confirmation mail, nowhere else."
 msgstr "Deine Angaben werden nur für dieses Gespräch verwendet: Sie landen in meinem Kalender und in der Bestätigungsmail, sonst nirgends."
@@ -307,7 +307,7 @@ msgstr "Deine Angaben werden nur für dieses Gespräch verwendet: Sie landen in 
 msgid "Your intro call is booked"
 msgstr "Dein Erstgespräch ist gebucht"
 
-#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:3
+#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Your intro call is cancelled"
 msgstr "Dein Erstgespräch ist abgesagt"
@@ -316,3 +316,8 @@ msgstr "Dein Erstgespräch ist abgesagt"
 #, elixir-autogen, elixir-format
 msgid "Your intro call: %{moment}"
 msgstr "Dein Erstgespräch: %{moment}"
+
+#: lib/get_in_touch_web/controllers/booking_html.ex:90
+#, elixir-autogen, elixir-format
+msgid "Write me"
+msgstr "Schreib mir"

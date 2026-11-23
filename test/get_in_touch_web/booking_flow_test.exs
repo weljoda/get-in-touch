@@ -128,10 +128,12 @@ defmodule GetInTouchWeb.BookingFlowTest do
   end
 
   @tag :capture_log
-  test "a calendar outage is a 503 page", %{conn: conn, fake: fake} do
+  test "a calendar outage is a 503 page with the contact link", %{conn: conn, fake: fake} do
     FakeCalDAV.fail(fake)
 
-    assert conn |> get(~p"/de") |> html_response(503) =~ "Der Kalender ist gerade nicht erreichbar"
+    html = conn |> get(~p"/de") |> html_response(503)
+    assert html =~ "Der Kalender ist gerade nicht erreichbar"
+    assert html =~ ~s(href="https://example.com/kontakt")
   end
 
   test "a broken or unknown cancel link is a 404", %{conn: conn} do

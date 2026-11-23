@@ -60,6 +60,7 @@ if config_env() != :test do
     busy_urls: System.get_env("CALDAV_BUSY_URLS"),
     booking_url: System.get_env("CALDAV_BOOKING_URL"),
     meeting_url: System.get_env("MEETING_URL"),
+    contact_urls: %{"de" => System.get_env("BOOKING_CONTACT_URL_DE"), "en" => System.get_env("BOOKING_CONTACT_URL_EN")},
     time_zone: System.get_env("BOOKING_TIME_ZONE"),
     slot_minutes: System.get_env("SLOT_MINUTES"),
     buffer_minutes: System.get_env("BUFFER_MINUTES"),

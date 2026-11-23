@@ -8,6 +8,7 @@ defmodule GetInTouch.Booking do
   alias GetInTouch.Booking.Config
   alias GetInTouch.Booking.Mails
   alias GetInTouch.Booking.Request
+  alias GetInTouch.Booking.SlotCache
   alias GetInTouch.Booking.Writer
   alias GetInTouch.CalDAV
   alias GetInTouch.ICal
@@ -19,13 +20,21 @@ defmodule GetInTouch.Booking do
   @spec config() :: Config.t()
   def config, do: Config.fetch!()
 
-  @doc "All free slots."
+  @doc "All free slots (cached for a short time, see `GetInTouch.Booking.SlotCache`)."
   @spec slots(DateTime.t()) :: {:ok, [DateTime.t()]} | {:error, term()}
-  def slots(now \\ DateTime.utc_now()), do: Availability.slots(config(), now)
+  def slots(now \\ DateTime.utc_now()) do
+    config = config()
+    {earliest, _latest} = Availability.range(config, now)
+    SlotCache.fetch(config, earliest, fn -> Availability.slots(config, now) end)
+  end
 
   @doc "Books `start`. `opts`: `:locale` and `:time_zone` of the visitor (required), `:now`."
   @spec book(DateTime.t(), Request.t(), keyword()) :: {:ok, Booking.t()} | {:error, :unavailable | :taken | :calendar}
-  def book(start, %Request{} = request, opts), do: Writer.book(config(), start, request, opts)
+  def book(start, %Request{} = request, opts) do
+    result = Writer.book(config(), start, request, opts)
+    SlotCache.clear()
+    result
+  end
 
   @doc """
   Mails the confirmation to the visitor and the notification to the owner. The
@@ -80,6 +89,7 @@ defmodule GetInTouch.Booking do
 
     case CalDAV.delete(booking.href, booking.etag, config.auth) do
       :ok ->
+        SlotCache.clear()
         Logger.info("booking: cancelled #{DateTime.to_iso8601(booking.start)}")
         deliver(Mails.cancelled(booking, config), "owner cancellation")
         # Without the visitor's address (e.g. the event was edited and lost it), only the owner hears of it.

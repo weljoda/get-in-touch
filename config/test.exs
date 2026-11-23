@@ -6,7 +6,11 @@ config :get_in_touch, GetInTouch.Booking.Config,
   bookable_url: "https://dav.example/cal/bookable/",
   busy_urls: "https://dav.example/cal/main/",
   meeting_url: "https://meet.example/intro",
+  contact_urls: %{"de" => "https://example.com/kontakt", "en" => "https://example.com/en/contact"},
   uid_domain: "call.example.com"
+
+# Every test has its own fake calendar: no cached slots.
+config :get_in_touch, GetInTouch.Booking.SlotCache, ttl_ms: 0
 
 # CalDAV requests go to a Req.Test stub.
 config :get_in_touch, GetInTouch.CalDAV, req_options: [plug: {Req.Test, GetInTouch.CalDAV}]

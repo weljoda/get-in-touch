@@ -74,5 +74,23 @@ defmodule GetInTouchWeb.BookingHTML do
     """
   end
 
+  @doc "A link to the static site's contact page, when `BOOKING_CONTACT_URL_*` is set."
+  attr :locale, :string, required: true
+
+  def contact_link(assigns) do
+    assigns = assign(assigns, :url, GetInTouch.Booking.config().contact_urls[assigns.locale])
+
+    ~H"""
+    <a
+      :if={@url}
+      id="contact-link"
+      href={@url}
+      class="inline-flex items-center gap-1 font-medium text-zinc-900 underline underline-offset-4"
+    >
+      {gettext("Write me")} <.icon name="hero-arrow-right-micro" class="size-4" />
+    </a>
+    """
+  end
+
   defp slot_params(start, time_zone), do: %{start: DateTime.to_iso8601(start), tz: time_zone}
 end
