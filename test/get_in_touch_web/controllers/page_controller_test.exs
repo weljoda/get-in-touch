@@ -43,7 +43,7 @@ defmodule GetInTouchWeb.PageControllerTest do
 
     test "an unsupported locale is a 404", %{conn: conn} do
       # Like any unknown route: Phoenix renders NoRouteError as 404 without re-raising.
-      assert conn |> get("/fr") |> html_response(404) =~ "Not Found"
+      assert conn |> get("/fr") |> html_response(404) =~ "Page not found"
     end
   end
 end

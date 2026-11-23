@@ -1,14 +1,23 @@
 defmodule GetInTouchWeb.ErrorHTMLTest do
   use GetInTouchWeb.ConnCase, async: true
 
-  # Bring render_to_string/4 for testing custom views
   import Phoenix.Template, only: [render_to_string: 4]
 
-  test "renders 404.html" do
-    assert render_to_string(GetInTouchWeb.ErrorHTML, "404", "html", []) == "Not Found"
+  test "404 in German and English" do
+    html = render_to_string(GetInTouchWeb.ErrorHTML, "404", "html", [])
+
+    assert html =~ "Seite nicht gefunden"
+    assert html =~ "Page not found"
   end
 
-  test "renders 500.html" do
-    assert render_to_string(GetInTouchWeb.ErrorHTML, "500", "html", []) == "Internal Server Error"
+  test "500 in German and English" do
+    html = render_to_string(GetInTouchWeb.ErrorHTML, "500", "html", [])
+
+    assert html =~ "Etwas ist schiefgelaufen"
+    assert html =~ "Something went wrong"
+  end
+
+  test "other statuses fall back to the status message" do
+    assert render_to_string(GetInTouchWeb.ErrorHTML, "418", "html", []) =~ "I&#39;m a teapot"
   end
 end
