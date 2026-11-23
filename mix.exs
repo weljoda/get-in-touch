@@ -60,6 +60,7 @@ defmodule GetInTouch.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
       {:localize, "~> 1.9"},
+      {:localize_web, "~> 1.4"},
       {:tz, "~> 0.28.4"},
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},

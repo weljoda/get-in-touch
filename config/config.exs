@@ -38,6 +38,10 @@ config :get_in_touch, GetInTouchWeb.Endpoint,
   ],
   pubsub_server: GetInTouch.PubSub
 
+config :get_in_touch, GetInTouchWeb.Gettext,
+  default_locale: "de",
+  locales: ~w(de en)
+
 # Sender of all mails. Set from env in prod (config/runtime.exs).
 config :get_in_touch, :email,
   from_name: "get-in-touch (dev)",

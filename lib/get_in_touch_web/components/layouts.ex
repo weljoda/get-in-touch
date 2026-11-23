@@ -26,40 +26,35 @@ defmodule GetInTouchWeb.Layouts do
 
   """
   attr :flash, :map, required: true, doc: "the map of flash messages"
-
-  attr :current_scope, :map,
-    default: nil,
-    doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
+  attr :locale, :string, required: true, doc: "the locale of the page, for the language switch"
 
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
-            <a href="https://phoenix.hexdocs.pm/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
+    <header class="px-4 py-6 sm:px-6 lg:px-8">
+      <nav class="mx-auto flex max-w-2xl justify-end" aria-label={gettext("Language")}>
+        <ul class="flex gap-3 text-sm">
+          <li :for={{code, name} <- [{"de", "Deutsch"}, {"en", "English"}]}>
+            <a
+              id={"locale-#{code}"}
+              href={~p"/#{code}"}
+              lang={code}
+              hreflang={code}
+              aria-current={if(code == @locale, do: "page")}
+              class={[
+                "rounded px-1 transition-colors hover:text-zinc-900",
+                if(code == @locale, do: "font-semibold text-zinc-900", else: "text-zinc-500")
+              ]}
+            >
+              {name}
             </a>
           </li>
         </ul>
-      </div>
+      </nav>
     </header>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
+    <main class="px-4 py-12 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl space-y-4">
         {render_slot(@inner_block)}
       </div>

@@ -14,8 +14,21 @@ defmodule GetInTouchWeb.Router do
     plug GetInTouchWeb.ContentSecurityPolicy
   end
 
+  # Booking pages: /de/…, /en/…. An unsupported locale is a 404.
+  pipeline :localized do
+    plug GetInTouchWeb.RequireLocale
+    plug Localize.Plug.PutLocale, from: [:path], gettext: GetInTouchWeb.Gettext
+    plug :assign_locale
+  end
+
   scope "/", GetInTouchWeb do
     pipe_through :browser
+
+    get "/", PageController, :redirect_to_locale
+  end
+
+  scope "/:locale", GetInTouchWeb do
+    pipe_through [:browser, :localized]
 
     get "/", PageController, :home
   end
@@ -28,4 +41,6 @@ defmodule GetInTouchWeb.Router do
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
+
+  defp assign_locale(conn, _opts), do: assign(conn, :locale, conn.path_params["locale"])
 end

@@ -1,0 +1,42 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/get_in_touch_web/components/core_components.ex:374
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr ""
+
+#: lib/get_in_touch_web/controllers/page_html/home.html.heex:4
+#, elixir-autogen, elixir-format
+msgid "Book an intro call"
+msgstr ""
+
+#: lib/get_in_touch_web/controllers/page_html/home.html.heex:7
+#, elixir-autogen, elixir-format
+msgid "Booking opens soon."
+msgstr ""
+
+#: lib/get_in_touch_web/components/layouts/root.html.heex:7
+#, elixir-autogen, elixir-format
+msgid "Intro call"
+msgstr ""
+
+#: lib/get_in_touch_web/components/layouts.ex:36
+#, elixir-autogen, elixir-format
+msgid "Language"
+msgstr ""
+
+#: lib/get_in_touch_web/components/core_components.ex:82
+#, elixir-autogen, elixir-format
+msgid "close"
+msgstr ""
