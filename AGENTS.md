@@ -13,7 +13,7 @@ Self-hosted contact form + intro call booking for static websites (Phoenix, CalD
 
 ## Commit messages
 
-[Conventional Commits](https://www.conventionalcommits.org/), so a changelog can be generated: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `chore:`, with an optional scope (`feat(contact): …`, `fix(booking): …`). Breaking changes get `!` or a `BREAKING CHANGE:` footer. No `Co-Authored-By` or other AI attribution lines.
+[Conventional Commits](https://www.conventionalcommits.org/), so a changelog can be generated: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `chore:`, with an optional scope (`feat(contact): …`, `fix(booking): …`). Breaking changes get `!` or a `BREAKING CHANGE:` footer. No `Co-Authored-By` or other AI attribution lines. `CHANGELOG.md` is generated from the history with git-cliff (`cliff.toml`): `git cliff -o CHANGELOG.md`.
 
 ## Security
 
