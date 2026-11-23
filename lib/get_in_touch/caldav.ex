@@ -22,7 +22,8 @@ defmodule GetInTouch.CalDAV do
   def events(collection_url, from, to, auth) do
     body = calendar_query(format(from), format(to))
 
-    case request(auth, method: :report, url: collection_url, headers: [depth: "1"], body: body, xml?: true) do
+    # A string: Finch only takes standard methods as atoms.
+    case request(auth, method: "REPORT", url: collection_url, headers: [depth: "1"], body: body, xml?: true) do
       {:ok, %Req.Response{status: 207, body: body}} -> Multistatus.parse(body)
       {:ok, %Req.Response{status: status}} -> {:error, {:http_status, status}}
       {:error, exception} -> {:error, exception}
