@@ -1,5 +1,8 @@
 import Config
 
+# CalDAV requests go to a Req.Test stub.
+config :get_in_touch, GetInTouch.CalDAV, req_options: [plug: {Req.Test, GetInTouch.CalDAV}]
+
 config :get_in_touch, GetInTouch.Contact.Config,
   success_urls: %{"de" => "https://example.com/kontakt/danke", "en" => "https://example.com/en/contact/thanks"},
   error_urls: %{"de" => "https://example.com/kontakt/fehler", "en" => "https://example.com/en/contact/error"}

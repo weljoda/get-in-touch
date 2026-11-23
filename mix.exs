@@ -22,7 +22,7 @@ defmodule GetInTouch.MixProject do
   def application do
     [
       mod: {GetInTouch.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools, :xmerl]
     ]
   end
 
