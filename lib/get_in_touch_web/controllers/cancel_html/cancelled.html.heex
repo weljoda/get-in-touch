@@ -1,8 +1,6 @@
 <Layouts.app flash={@flash} locale={@locale} language_switch={false}>
-  <div id="cancel-done" class="space-y-4">
-    <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">
-      {gettext("Your intro call is cancelled")}
-    </h1>
-    <p class="text-zinc-700">{gettext("You will get a confirmation by mail. Thanks for letting me know.")}</p>
+  <div id="cancel-done" class="gi-step">
+    <h1 class="gi-title">{gettext("Your intro call is cancelled")}</h1>
+    <p class="gi-text">{gettext("You will get a confirmation by mail. Thanks for letting me know.")}</p>
   </div>
 </Layouts.app>

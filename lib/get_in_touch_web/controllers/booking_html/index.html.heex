@@ -1,10 +1,8 @@
 <Layouts.app flash={@flash} locale={@locale}>
-  <div id="booking-days" data-time-zone-auto class="space-y-8">
-    <header class="space-y-3">
-      <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">
-        {gettext("Book an intro call")}
-      </h1>
-      <p class="text-lg leading-8 text-zinc-600">
+  <div id="booking-days" data-time-zone-auto class="gi-step">
+    <header class="gi-intro">
+      <h1 class="gi-title">{gettext("Book an intro call")}</h1>
+      <p class="gi-lead">
         {gettext(
           "A free %{minutes}-minute video call to get to know each other and talk about your project.",
           minutes: @config.slot_minutes
@@ -14,30 +12,24 @@
 
     <.time_zone_picker time_zone={@time_zone} options={@time_zones} action={~p"/#{@locale}"} />
 
-    <section :if={@days != []} aria-labelledby="days-heading" class="space-y-3">
-      <h2 id="days-heading" class="text-sm font-semibold text-zinc-900">{gettext("Pick a day")}</h2>
-      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <section :if={@days != []} aria-labelledby="days-heading" class="gi-section">
+      <h2 id="days-heading" class="gi-section-title">{gettext("Pick a day")}</h2>
+      <ul class="gi-days">
         <li :for={{date, count} <- @days}>
           <a
             id={"day-#{Date.to_iso8601(date)}"}
             href={~p"/#{@locale}/days/#{Date.to_iso8601(date)}?#{%{tz: @time_zone}}"}
-            class="group block rounded-xl border border-zinc-200 px-4 py-3 transition hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-sm"
+            class="gi-day"
           >
-            <span class="block font-semibold text-zinc-900">{Format.short_day(date, @locale)}</span>
-            <span class="text-sm text-zinc-500 group-hover:text-zinc-700">
-              {ngettext("1 time", "%{count} times", count)}
-            </span>
+            <span class="gi-day-name">{Format.short_day(date, @locale)}</span>
+            <span class="gi-day-count">{ngettext("1 time", "%{count} times", count)}</span>
           </a>
         </li>
       </ul>
       <.other_time_hint locale={@locale} />
     </section>
 
-    <div
-      :if={@days == []}
-      id="no-slots"
-      class="space-y-3 rounded-xl bg-zinc-50 px-5 py-4 text-zinc-700 ring-1 ring-zinc-200"
-    >
+    <div :if={@days == []} id="no-slots" class="gi-box">
       <p>{gettext("There are no free times in the coming weeks. Please get in touch in writing instead.")}</p>
       <.contact_link locale={@locale} />
     </div>

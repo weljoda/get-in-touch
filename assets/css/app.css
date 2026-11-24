@@ -1,27 +1,538 @@
-/* See the Tailwind configuration guide for advanced usage
-   https://tailwindcss.com/docs/configuration */
+/*
+  get-in-touch styles: plain CSS, bundled by esbuild.
 
-@import "tailwindcss" source(none);
-@import "phoenix-colocated/get_in_touch/colocated.css";
-@source "../css";
-@source "../js";
-@source "../../lib/get_in_touch_web";
-/* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
-@source "../../_build/dev/phoenix-colocated/get_in_touch/*/";
+  Theming (README, "Page design"):
+    * Every colour, radius, font and the content width is a --gi-* variable
+      on :root. A theme stylesheet (THEME_CSS_URL) sets them, e.g. for a dark
+      look or square edges.
+    * Every element the pages render has a stable gi-* class (listed below).
+      A theme can restyle any of them. This file is loaded first, so a theme
+      rule with the same selector wins.
 
-/* A Tailwind plugin that makes "hero-#{ICON}" classes available.
-   The heroicons installation itself is managed by your mix.exs */
-@plugin "../vendor/heroicons";
+  Rules for this file: only gi-* class selectors (plus zero-specificity base
+  rules under :where(.gi-page)), all values from --gi-* variables where a
+  theme could want another one.
+*/
 
-/* Add variants based on LiveView classes */
-@custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
-@custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
-@custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
+:root {
+  --gi-bg: #ffffff;
+  --gi-text: oklch(21% 0.006 285.885);
+  --gi-body: oklch(37% 0.013 285.805);
+  --gi-muted: oklch(44.2% 0.017 285.786);
+  --gi-subtle: oklch(55.2% 0.016 285.938);
+  --gi-border: oklch(92% 0.004 286.32);
+  --gi-border-strong: oklch(87.1% 0.006 286.286);
+  --gi-surface: oklch(98.5% 0 0);
+  --gi-field: #ffffff;
+  --gi-accent: oklch(21% 0.006 285.885);
+  --gi-accent-hover: oklch(37% 0.013 285.805);
+  --gi-on-accent: #ffffff;
+  --gi-success: oklch(50.8% 0.118 165.612);
+  --gi-success-bg: oklch(95% 0.052 163.051);
+  --gi-danger: oklch(50.5% 0.213 27.518);
+  --gi-danger-bg: oklch(97.1% 0.013 17.38);
+  --gi-radius: 0.75rem;
+  --gi-radius-control: 0.5rem;
+  --gi-font: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --gi-font-heading: var(--gi-font);
+  --gi-max-width: 42rem;
+}
 
-/* Use the data attribute for dark mode  */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* Base ------------------------------------------------------------------ */
 
-/* Make LiveView wrapper divs transparent for layout */
-[data-phx-session], [data-phx-teleported-src] { display: contents }
+/* Base rules use :where() (no specificity), so every gi-* class and every
+   theme rule overrides them. */
+:where(.gi-page),
+:where(.gi-page) *,
+:where(.gi-page) *::before,
+:where(.gi-page) *::after {
+  box-sizing: border-box;
+}
 
-/* This file is for your main application CSS */
+.gi-page {
+  margin: 0;
+  background: var(--gi-bg);
+  color: var(--gi-body);
+  font-family: var(--gi-font);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.gi-page) :where(h1, h2, h3, p, dl, dd, ul) {
+  margin: 0;
+}
+
+:where(.gi-page) :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+:where(.gi-page) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+.gi-page [hidden] {
+  display: none !important;
+}
+
+:where(.gi-page) :where(:focus-visible) {
+  outline: 2px solid var(--gi-accent);
+  outline-offset: 2px;
+}
+
+/* Layout ---------------------------------------------------------------- */
+
+.gi-header {
+  padding: 1.5rem 1rem;
+}
+
+.gi-lang-switch {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  max-width: var(--gi-max-width);
+  margin: 0 auto;
+  font-size: 0.875rem;
+}
+
+.gi-lang-link {
+  padding: 0 0.25rem;
+  border-radius: var(--gi-radius-control);
+  color: var(--gi-subtle);
+  text-decoration: none;
+  transition: color 150ms;
+}
+
+.gi-lang-link:hover,
+.gi-lang-link[aria-current="page"] {
+  color: var(--gi-text);
+}
+
+.gi-lang-link[aria-current="page"] {
+  font-weight: 600;
+}
+
+.gi-main {
+  max-width: var(--gi-max-width);
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+/* A page's content: blocks with generous space between them. */
+.gi-step {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2rem;
+}
+
+/* Heading with what belongs to it (lead, summary, time zone). */
+.gi-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.gi-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .gi-header {
+    padding-inline: 1.5rem;
+  }
+
+  .gi-main {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Text ------------------------------------------------------------------ */
+
+.gi-title {
+  color: var(--gi-text);
+  font-family: var(--gi-font-heading);
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.gi-title-sm {
+  font-size: 1.5rem;
+}
+
+.gi-lead {
+  color: var(--gi-muted);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.gi-section-title {
+  color: var(--gi-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.gi-text {
+  color: var(--gi-body);
+}
+
+.gi-hint {
+  color: var(--gi-muted);
+  font-size: 0.875rem;
+}
+
+.gi-link {
+  color: var(--gi-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.gi-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.gi-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  align-self: flex-start;
+  color: var(--gi-muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 150ms;
+}
+
+.gi-back-link:hover {
+  color: var(--gi-text);
+}
+
+/* Days and times ------------------------------------------------------- */
+
+.gi-days,
+.gi-slots {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.gi-days {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gi-slots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+  .gi-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .gi-slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.gi-day,
+.gi-slot {
+  display: block;
+  border: 1px solid var(--gi-border);
+  border-radius: var(--gi-radius);
+  color: var(--gi-text);
+  text-decoration: none;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms,
+    transform 150ms;
+}
+
+.gi-day:hover,
+.gi-slot:hover {
+  border-color: var(--gi-accent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  transform: translateY(-0.125rem);
+}
+
+.gi-day {
+  padding: 0.75rem 1rem;
+}
+
+.gi-slot {
+  padding: 0.75rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.gi-day-name {
+  display: block;
+  font-weight: 600;
+}
+
+.gi-day-count {
+  color: var(--gi-subtle);
+  font-size: 0.875rem;
+}
+
+.gi-day:hover .gi-day-count {
+  color: var(--gi-body);
+}
+
+/* Boxes ---------------------------------------------------------------- */
+
+.gi-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--gi-border);
+  border-radius: var(--gi-radius);
+  background: var(--gi-surface);
+  color: var(--gi-body);
+}
+
+.gi-summary {
+  gap: 0;
+}
+
+.gi-summary-day {
+  color: var(--gi-text);
+  font-weight: 600;
+}
+
+.gi-summary-zone {
+  color: var(--gi-subtle);
+}
+
+.gi-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+}
+
+.gi-details dt {
+  color: var(--gi-subtle);
+}
+
+.gi-details dd {
+  color: var(--gi-text);
+}
+
+.gi-details-topic {
+  white-space: pre-line;
+}
+
+.gi-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: var(--gi-success-bg);
+  color: var(--gi-success);
+}
+
+/* Time zone ------------------------------------------------------------ */
+
+.gi-time-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--gi-muted);
+  font-size: 0.875rem;
+}
+
+.gi-select {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--gi-border-strong);
+  border-radius: var(--gi-radius-control);
+  background: var(--gi-field);
+  color: var(--gi-text);
+}
+
+.gi-time-zone-button {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--gi-radius-control);
+  background: none;
+  color: var(--gi-text);
+  font-weight: 500;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.gi-time-zone-button:hover {
+  text-decoration: underline;
+}
+
+/* Forms ---------------------------------------------------------------- */
+
+.gi-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.gi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.gi-label {
+  color: var(--gi-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.gi-input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gi-border-strong);
+  border-radius: var(--gi-radius-control);
+  background: var(--gi-field);
+  color: var(--gi-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  transition: border-color 150ms;
+}
+
+.gi-input:focus {
+  outline: 2px solid var(--gi-accent);
+  outline-offset: 0;
+}
+
+.gi-input-invalid {
+  border-color: var(--gi-danger);
+}
+
+.gi-field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--gi-danger);
+  font-size: 0.875rem;
+}
+
+.gi-honeypot {
+  display: none;
+}
+
+.gi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.gi-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--gi-border-strong);
+  border-radius: var(--gi-radius-control);
+  background: var(--gi-field);
+  color: var(--gi-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+.gi-button:hover {
+  background: var(--gi-surface);
+}
+
+.gi-button-primary {
+  border-color: var(--gi-accent);
+  background: var(--gi-accent);
+  color: var(--gi-on-accent);
+}
+
+.gi-button-primary:hover {
+  border-color: var(--gi-accent-hover);
+  background: var(--gi-accent-hover);
+}
+
+.gi-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Flash and icons ------------------------------------------------------ */
+
+.gi-flash-group {
+  max-width: var(--gi-max-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.gi-flash {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--gi-radius-control);
+  font-size: 0.875rem;
+}
+
+.gi-flash-info {
+  background: var(--gi-success-bg);
+  color: var(--gi-text);
+}
+
+.gi-flash-error {
+  background: var(--gi-danger-bg);
+  color: var(--gi-danger);
+}
+
+.gi-flash-title {
+  font-weight: 600;
+}
+
+.gi-icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.gi-icon-md {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.gi-icon-lg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Error pages ---------------------------------------------------------- */
+
+.gi-error {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-block: 5rem;
+}
+
+.gi-error-status {
+  color: var(--gi-subtle);
+  font-size: 0.875rem;
+  font-weight: 600;
+}

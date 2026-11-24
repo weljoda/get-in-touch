@@ -17,22 +17,13 @@ defmodule GetInTouchWeb.BookingHTML do
 
   def time_zone_picker(assigns) do
     ~H"""
-    <form id="time-zone-form" method="get" action={@action} class="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+    <form id="time-zone-form" method="get" action={@action} class="gi-time-zone">
       <input :for={{name, value} <- @params} type="hidden" name={name} value={value} />
       <label for="time-zone-select">{gettext("Times in")}</label>
-      <select
-        id="time-zone-select"
-        name="tz"
-        data-auto-submit
-        class="rounded-md border border-zinc-300 bg-white px-2 py-1 text-zinc-900"
-      >
+      <select id="time-zone-select" name="tz" data-auto-submit class="gi-select">
         <option :for={zone <- @options} value={zone} selected={zone == @time_zone}>{zone}</option>
       </select>
-      <button
-        type="submit"
-        class="rounded-md px-2 py-1 font-medium text-zinc-900 underline-offset-4 hover:underline"
-        data-auto-submit-hide
-      >
+      <button type="submit" class="gi-time-zone-button" data-auto-submit-hide>
         {gettext("Show")}
       </button>
     </form>
@@ -47,15 +38,15 @@ defmodule GetInTouchWeb.BookingHTML do
 
   def slot_summary(assigns) do
     ~H"""
-    <div id="slot-summary" class="rounded-xl bg-zinc-50 px-5 py-4 ring-1 ring-zinc-200">
-      <p class="font-semibold text-zinc-900">{Format.day(@start, @time_zone, @locale)}</p>
-      <p class="text-zinc-700">
+    <div id="slot-summary" class="gi-box gi-summary">
+      <p class="gi-summary-day">{Format.day(@start, @time_zone, @locale)}</p>
+      <p class="gi-summary-time">
         {Format.time(@start, @time_zone, @locale)} – {Format.time(
           DateTime.add(@start, @minutes, :minute),
           @time_zone,
           @locale
         )}
-        <span class="text-zinc-500">({@time_zone})</span>
+        <span class="gi-summary-zone">({@time_zone})</span>
       </p>
     </div>
     """
@@ -67,8 +58,8 @@ defmodule GetInTouchWeb.BookingHTML do
 
   def back_link(assigns) do
     ~H"""
-    <a href={@href} class="inline-flex items-center gap-1 text-sm text-zinc-600 transition-colors hover:text-zinc-900">
-      <.icon name="hero-arrow-left-micro" class="size-4" />
+    <a href={@href} class="gi-back-link">
+      <.icon name="hero-arrow-left-micro" />
       {render_slot(@inner_block)}
     </a>
     """
@@ -85,9 +76,9 @@ defmodule GetInTouchWeb.BookingHTML do
       :if={@url}
       id="contact-link"
       href={@url}
-      class="inline-flex items-center gap-1 font-medium text-zinc-900 underline underline-offset-4"
+      class="gi-link gi-link-arrow"
     >
-      {gettext("Write me")} <.icon name="hero-arrow-right-micro" class="size-4" />
+      {gettext("Write me")} <.icon name="hero-arrow-right-micro" />
     </a>
     """
   end
@@ -102,9 +93,9 @@ defmodule GetInTouchWeb.BookingHTML do
     assigns = assign(assigns, :url, GetInTouch.Booking.config().contact_urls[assigns.locale])
 
     ~H"""
-    <p :if={@url} id="other-time" class="text-sm text-zinc-600">
+    <p :if={@url} id="other-time" class="gi-hint">
       {gettext("None of these times work for you?")}
-      <a href={@url} class="font-medium text-zinc-900 underline underline-offset-4">
+      <a href={@url} class="gi-link">
         {gettext("Write me and we'll find another one.")}
       </a>
     </p>

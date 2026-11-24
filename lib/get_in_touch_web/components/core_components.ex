@@ -1,30 +1,10 @@
 defmodule GetInTouchWeb.CoreComponents do
   @moduledoc """
-  Provides core UI components.
+  The basic UI components: flash notices, buttons, inputs and icons.
 
-  At first glance, this module may seem daunting, but its goal is to provide
-  core building blocks for your application, such as tables, forms, and
-  inputs. The components consist mostly of markup and are well-documented
-  with doc strings and declarative assigns. You may customize and style
-  them in any way you want, based on your application growth and needs.
-
-  The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  augmented with daisyUI, a Tailwind CSS plugin that provides UI components
-  and themes. Here are useful references:
-
-    * [daisyUI](https://daisyui.com/docs/intro/) - a good place to get
-      started and see the available components.
-
-    * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
-      we build on. You will use it for layout, sizing, flexbox, grid, and
-      spacing.
-
-    * [Heroicons](https://heroicons.com) - see `icon/1` for usage.
-
-    * [Phoenix.Component](https://phoenix-live-view.hexdocs.pm/Phoenix.Component.html) -
-      the component system used by Phoenix. Some components, such as `<.link>`
-      and `<.form>`, are defined there.
-
+  Styling is plain CSS in `assets/css/app.css`. Components only set the stable
+  `gi-*` class names documented there, so a theme stylesheet (`THEME_CSS_URL`)
+  can restyle them. `<.link>` and `<.form>` come from `Phoenix.Component`.
   """
   use Phoenix.Component
   use Gettext, backend: GetInTouchWeb.Gettext
@@ -33,19 +13,11 @@ defmodule GetInTouchWeb.CoreComponents do
   alias Phoenix.HTML.FormField
 
   @doc """
-  Renders flash notices.
+  Renders a flash notice.
 
   ## Examples
 
       <.flash kind={:info} flash={@flash} />
-      <.flash
-        id="welcome-back"
-        kind={:info}
-        phx-mounted={show("#welcome-back") |> JS.remove_attribute("hidden")}
-        hidden
-      >
-        Welcome Back!
-      </.flash>
   """
   attr :id, :string, doc: "the optional id of flash container"
   attr :flash, :map, default: %{}, doc: "the map of flash messages to display"
@@ -64,131 +36,65 @@ defmodule GetInTouchWeb.CoreComponents do
       id={@id}
       data-flash
       role="alert"
-      class="mx-auto mb-6 max-w-2xl px-4 sm:px-6 lg:px-8"
+      class={["gi-flash", "gi-flash-#{@kind}"]}
       {@rest}
     >
-      <div class={[
-        "flex gap-3 rounded-lg px-4 py-3 text-sm",
-        @kind == :info && "bg-emerald-50 text-emerald-900",
-        @kind == :error && "bg-red-50 text-red-900"
-      ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
-          <p>{msg}</p>
-        </div>
+      <.icon :if={@kind == :info} name="hero-information-circle-mini" class="gi-icon-md" />
+      <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="gi-icon-md" />
+      <div>
+        <p :if={@title} class="gi-flash-title">{@title}</p>
+        <p>{msg}</p>
       </div>
     </div>
     """
   end
 
   @doc """
-  Renders a button with navigation support.
+  Renders a button, or a link styled as one when `href` is given.
 
   ## Examples
 
-      <.button>Send!</.button>
-      <.button phx-click="go" variant="primary">Send!</.button>
-      <.button navigate={~p"/"}>Home</.button>
+      <.button variant="primary">Send</.button>
+      <.button href={~p"/"}>Home</.button>
   """
-  attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
-  attr :class, :any
-  attr :variant, :string, values: ~w(primary)
+  attr :rest, :global, include: ~w(href method download name value disabled)
+  attr :variant, :string, values: [nil, "primary"], default: nil
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{
-      "primary" => "bg-zinc-900 text-white hover:bg-zinc-700",
-      nil => "bg-white text-zinc-900 ring-1 ring-inset ring-zinc-300 hover:bg-zinc-50"
-    }
+    assigns = assign(assigns, :class, ["gi-button", assigns.variant && "gi-button-#{assigns.variant}"])
 
-    assigns =
-      assign_new(assigns, :class, fn ->
-        [
-          "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold",
-          "cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900",
-          Map.fetch!(variants, assigns[:variant])
-        ]
-      end)
-
-    if rest[:href] || rest[:navigate] || rest[:patch] do
+    if rest[:href] do
       ~H"""
-      <.link class={@class} {@rest}>
-        {render_slot(@inner_block)}
-      </.link>
+      <.link class={@class} {@rest}>{render_slot(@inner_block)}</.link>
       """
     else
       ~H"""
-      <button class={@class} {@rest}>
-        {render_slot(@inner_block)}
-      </button>
+      <button class={@class} {@rest}>{render_slot(@inner_block)}</button>
       """
     end
   end
 
   @doc """
-  Renders an input with label and error messages.
-
-  A `Phoenix.HTML.FormField` may be passed as argument,
-  which is used to retrieve the input name, id, and values.
-  Otherwise all attributes may be passed explicitly.
-
-  ## Types
-
-  This function accepts all HTML input types, considering that:
-
-    * You may also set `type="select"` to render a `<select>` tag
-
-    * `type="checkbox"` is used exclusively to render boolean values
-
-    * For live file uploads, see `Phoenix.Component.live_file_input/1`
-
-  See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input
-  for more information. Unsupported types, such as radio, are best
-  written directly in your templates.
+  Renders an input with label and error messages: text-like types and
+  `textarea`. A `Phoenix.HTML.FormField` may be passed as `field`, which gives
+  the name, id, value and errors.
 
   ## Examples
 
-  ```heex
-  <.input field={@form[:email]} type="email" />
-  <.input name="my-input" errors={["oh no!"]} />
-  ```
-
-  ## Select type
-
-  When using `type="select"`, you must pass the `options` and optionally
-  a `value` to mark which option should be preselected.
-
-  ```heex
-  <.input field={@form[:user_type]} type="select" options={["Admin": "admin", "User": "user"]} />
-  ```
-
-  For more information on what kind of data can be passed to `options` see
-  [`options_for_select`](https://phoenix-html.hexdocs.pm/Phoenix.HTML.Form.html#options_for_select/2).
+      <.input field={@form[:email]} type="email" label="Email" />
+      <.input field={@form[:topic]} type="textarea" rows="4" />
   """
   attr :id, :any, default: nil
   attr :name, :any
   attr :label, :string, default: nil
   attr :value, :any
-
-  attr :type, :string,
-    default: "text",
-    values: ~w(checkbox color date datetime-local email file month number password
-               search select tel text textarea time url week hidden)
-
+  attr :type, :string, default: "text", values: ~w(email hidden password search tel text textarea url)
   attr :field, FormField, doc: "a form field struct retrieved from the form, for example: @form[:email]"
-
   attr :errors, :list, default: []
-  attr :checked, :boolean, doc: "the checked flag for checkbox inputs"
-  attr :prompt, :string, default: nil, doc: "the prompt for select inputs"
-  attr :options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2"
-  attr :multiple, :boolean, default: false, doc: "the multiple flag for select inputs"
-  attr :class, :any, default: nil, doc: "the input class to use over defaults"
-  attr :error_class, :any, default: nil, doc: "the input error class to use over defaults"
 
-  attr :rest, :global, include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
-                multiple pattern placeholder readonly required rows size step)
+  attr :rest, :global,
+    include: ~w(autocomplete disabled form maxlength minlength pattern placeholder readonly required rows)
 
   def input(%{field: %FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
@@ -196,7 +102,7 @@ defmodule GetInTouchWeb.CoreComponents do
     assigns
     |> assign(field: nil, id: assigns.id || field.id)
     |> assign(:errors, Enum.map(errors, &translate_error(&1)))
-    |> assign_new(:name, fn -> if assigns.multiple, do: field.name <> "[]", else: field.name end)
+    |> assign_new(:name, fn -> field.name end)
     |> assign_new(:value, fn -> field.value end)
     |> input()
   end
@@ -207,273 +113,111 @@ defmodule GetInTouchWeb.CoreComponents do
     """
   end
 
-  def input(%{type: "checkbox"} = assigns) do
-    assigns =
-      assign_new(assigns, :checked, fn ->
-        Form.normalize_value("checkbox", assigns[:value])
-      end)
-
-    ~H"""
-    <div class="mb-4">
-      <label for={@id}>
-        <input
-          type="hidden"
-          name={@name}
-          value="false"
-          disabled={@rest[:disabled]}
-          form={@rest[:form]}
-        />
-        <span class="flex items-center gap-2 text-sm text-zinc-900">
-          <input
-            type="checkbox"
-            id={@id}
-            name={@name}
-            value="true"
-            checked={@checked}
-            class={@class || "size-4 rounded border-zinc-300"}
-            {@rest}
-          />{@label}
-        </span>
-      </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
-    </div>
-    """
-  end
-
-  def input(%{type: "select"} = assigns) do
-    ~H"""
-    <div class="mb-4">
-      <label for={@id}>
-        <span :if={@label} class="mb-1.5 block text-sm font-medium text-zinc-900">{@label}</span>
-        <select
-          id={@id}
-          name={@name}
-          class={[
-            @class ||
-              "block w-full rounded-lg border px-3 py-2 text-zinc-900 shadow-xs transition-colors focus:outline-2 focus:outline-offset-0 focus:outline-zinc-900 bg-white",
-            if(@errors != [], do: @error_class || "border-red-500", else: "border-zinc-300")
-          ]}
-          multiple={@multiple}
-          {@rest}
-        >
-          <option :if={@prompt} value="">{@prompt}</option>
-          {Phoenix.HTML.Form.options_for_select(@options, @value)}
-        </select>
-      </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
-    </div>
-    """
-  end
-
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="mb-4">
-      <label for={@id}>
-        <span :if={@label} class="mb-1.5 block text-sm font-medium text-zinc-900">{@label}</span>
-        <textarea
-          id={@id}
-          name={@name}
-          class={[
-            @class ||
-              "block w-full rounded-lg border px-3 py-2 text-zinc-900 shadow-xs transition-colors focus:outline-2 focus:outline-offset-0 focus:outline-zinc-900",
-            if(@errors != [], do: @error_class || "border-red-500", else: "border-zinc-300")
-          ]}
-          {@rest}
-        >{Form.normalize_value("textarea", @value)}</textarea>
-      </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
+    <div class="gi-field">
+      <label :if={@label} for={@id} class="gi-label">{@label}</label>
+      <textarea
+        id={@id}
+        name={@name}
+        class={["gi-input", @errors != [] && "gi-input-invalid"]}
+        aria-invalid={@errors != [] && "true"}
+        {@rest}
+      >{Form.normalize_value("textarea", @value)}</textarea>
+      <.field_error :for={msg <- @errors}>{msg}</.field_error>
     </div>
     """
   end
 
-  # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="mb-4">
-      <label for={@id}>
-        <span :if={@label} class="mb-1.5 block text-sm font-medium text-zinc-900">{@label}</span>
-        <input
-          type={@type}
-          name={@name}
-          id={@id}
-          value={Form.normalize_value(@type, @value)}
-          class={[
-            @class ||
-              "block w-full rounded-lg border px-3 py-2 text-zinc-900 shadow-xs transition-colors focus:outline-2 focus:outline-offset-0 focus:outline-zinc-900",
-            if(@errors != [], do: @error_class || "border-red-500", else: "border-zinc-300")
-          ]}
-          {@rest}
-        />
-      </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
+    <div class="gi-field">
+      <label :if={@label} for={@id} class="gi-label">{@label}</label>
+      <input
+        type={@type}
+        name={@name}
+        id={@id}
+        value={Form.normalize_value(@type, @value)}
+        class={["gi-input", @errors != [] && "gi-input-invalid"]}
+        aria-invalid={@errors != [] && "true"}
+        {@rest}
+      />
+      <.field_error :for={msg <- @errors}>{msg}</.field_error>
     </div>
     """
   end
 
-  # Helper used by inputs to generate form errors
-  defp error(assigns) do
+  slot :inner_block, required: true
+
+  defp field_error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-red-700">
-      <.icon name="hero-exclamation-circle" class="size-5" />
+    <p class="gi-field-error">
+      <.icon name="hero-exclamation-circle-mini" class="gi-icon-md" />
       {render_slot(@inner_block)}
     </p>
     """
   end
 
-  @doc """
-  Renders a header with title.
-  """
-  slot :inner_block, required: true
-  slot :subtitle
-  slot :actions
+  # Icons: the SVGs of the heroicons dependency, read at compile time and
+  # rendered inline (no icon font, no CSS mask). Only the icons listed here
+  # exist; add a name to use another one. Suffixes as on heroicons.com:
+  # none = 24px outline, -solid = 24px solid, -mini = 20px, -micro = 16px.
+  @icon_names ~w(
+    hero-arrow-left-micro
+    hero-arrow-right-micro
+    hero-check
+    hero-exclamation-circle-mini
+    hero-information-circle-mini
+  )
 
-  def header(assigns) do
-    ~H"""
-    <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
-      <div>
-        <h1 class="text-lg font-semibold leading-8">
-          {render_slot(@inner_block)}
-        </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
-          {render_slot(@subtitle)}
-        </p>
-      </div>
-      <div class="flex-none">{render_slot(@actions)}</div>
-    </header>
-    """
-  end
+  @heroicons Path.join(Mix.Project.deps_path(), "heroicons/optimized")
+
+  @icons Map.new(@icon_names, fn "hero-" <> name = icon ->
+           {dir, file} =
+             cond do
+               String.ends_with?(name, "-micro") -> {"16/solid", String.trim_trailing(name, "-micro")}
+               String.ends_with?(name, "-mini") -> {"20/solid", String.trim_trailing(name, "-mini")}
+               String.ends_with?(name, "-solid") -> {"24/solid", String.trim_trailing(name, "-solid")}
+               true -> {"24/outline", name}
+             end
+
+           path = Path.join([@heroicons, dir, file <> ".svg"])
+           @external_resource path
+           svg = File.read!(path)
+           [_all, root, body] = Regex.run(~r/<svg([^>]*)>(.*)<\/svg>/s, svg)
+           attrs = fn text -> for [_all, key, value] <- Regex.scan(~r/([\w:-]+)="([^"]*)"/, text), do: {key, value} end
+           root_attrs = for {key, _value} = attr <- attrs.(root), key in ~w(viewBox fill stroke stroke-width), do: attr
+           paths = for [element] <- Regex.scan(~r/<path[^>]*\/>/, body), do: attrs.(element)
+
+           {icon, {root_attrs, paths}}
+         end)
 
   @doc """
-  Renders a table with generic styling.
+  Renders a [Heroicon](https://heroicons.com) as inline SVG, hidden from
+  assistive technology (put the meaning in the text next to it).
 
   ## Examples
 
-      <.table id="users" rows={@users}>
-        <:col :let={user} label="id">{user.id}</:col>
-        <:col :let={user} label="username">{user.username}</:col>
-      </.table>
+      <.icon name="hero-check" class="gi-icon-lg" />
   """
-  attr :id, :string, required: true
-  attr :rows, :list, required: true
-  attr :row_id, :any, default: nil, doc: "the function for generating the row id"
-  attr :row_click, :any, default: nil, doc: "the function for handling phx-click on each row"
+  attr :name, :string, required: true, values: @icon_names
+  attr :class, :any, default: nil
 
-  attr :row_item, :any,
-    default: &Function.identity/1,
-    doc: "the function for mapping each row before calling the :col and :action slots"
-
-  slot :col, required: true do
-    attr :label, :string
-  end
-
-  slot :action, doc: "the slot for showing user actions in the last table column"
-
-  def table(assigns) do
-    assigns =
-      with %{rows: %Phoenix.LiveView.LiveStream{}} <- assigns do
-        assign(assigns, row_id: assigns.row_id || fn {id, _item} -> id end)
-      end
+  def icon(assigns) do
+    {root_attrs, paths} = Map.fetch!(@icons, assigns.name)
+    assigns = assign(assigns, root_attrs: root_attrs, paths: paths)
 
     ~H"""
-    <table class="table table-zebra">
-      <thead>
-        <tr>
-          <th :for={col <- @col}>{col[:label]}</th>
-          <th :if={@action != []}>
-            <span class="sr-only">{gettext("Actions")}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
-        <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
-          <td
-            :for={col <- @col}
-            phx-click={@row_click && @row_click.(row)}
-            class={@row_click && "hover:cursor-pointer"}
-          >
-            {render_slot(col, @row_item.(row))}
-          </td>
-          <td :if={@action != []} class="w-0 font-semibold">
-            <div class="flex gap-4">
-              <%= for action <- @action do %>
-                {render_slot(action, @row_item.(row))}
-              <% end %>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <svg class={["gi-icon", @class]} aria-hidden="true" focusable="false" {@root_attrs}>
+      <path :for={path <- @paths} {path} />
+    </svg>
     """
   end
 
   @doc """
-  Renders a data list.
-
-  ## Examples
-
-      <.list>
-        <:item title="Title">{@post.title}</:item>
-        <:item title="Views">{@post.views}</:item>
-      </.list>
-  """
-  slot :item, required: true do
-    attr :title, :string, required: true
-  end
-
-  def list(assigns) do
-    ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
-          <div>{render_slot(item)}</div>
-        </div>
-      </li>
-    </ul>
-    """
-  end
-
-  @doc """
-  Renders a [Heroicon](https://heroicons.com).
-
-  Heroicons come in three styles – outline, solid, and mini.
-  By default, the outline style is used, but solid and mini may
-  be applied by using the `-solid` and `-mini` suffix.
-
-  You can customize the size and colors of the icons by setting
-  width, height, and background color classes.
-
-  Icons are extracted from the `deps/heroicons` directory and bundled within
-  your compiled app.css by the plugin in `assets/vendor/heroicons.js`.
-
-  ## Examples
-
-      <.icon name="hero-x-mark" />
-      <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
-  """
-  attr :name, :string, required: true
-  attr :class, :any, default: "size-4"
-
-  def icon(%{name: "hero-" <> _} = assigns) do
-    ~H"""
-    <span class={[@name, @class]} />
-    """
-  end
-
-  @doc """
-  Translates an error message using gettext.
+  Translates an error message using gettext (the "errors" domain).
   """
   def translate_error({msg, opts}) do
-    # When using gettext, we typically pass the strings we want
-    # to translate as a static argument:
-    #
-    #     # Translate the number of files with plural rules
-    #     dngettext("errors", "1 file", "%{count} files", count)
-    #
-    # However the error messages in our forms and APIs are generated
-    # dynamically, so we need to translate them by calling Gettext
-    # with our gettext backend as first argument. Translations are
-    # available in the errors.po file (as we use the "errors" domain).
     if count = opts[:count] do
       Gettext.dngettext(GetInTouchWeb.Gettext, "errors", msg, msg, count, opts)
     else

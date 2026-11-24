@@ -33,32 +33,24 @@ defmodule GetInTouchWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="px-4 py-6 sm:px-6 lg:px-8">
-      <nav :if={@locale && @language_switch} class="mx-auto flex max-w-2xl justify-end" aria-label={gettext("Language")}>
-        <ul class="flex gap-3 text-sm">
-          <li :for={{code, name} <- [{"de", "Deutsch"}, {"en", "English"}]}>
-            <a
-              id={"locale-#{code}"}
-              href={~p"/#{code}"}
-              lang={code}
-              hreflang={code}
-              aria-current={if(code == @locale, do: "page")}
-              class={[
-                "rounded px-1 transition-colors hover:text-zinc-900",
-                if(code == @locale, do: "font-semibold text-zinc-900", else: "text-zinc-500")
-              ]}
-            >
-              {name}
-            </a>
-          </li>
-        </ul>
+    <header class="gi-header">
+      <nav :if={@locale && @language_switch} class="gi-lang-switch" aria-label={gettext("Language")}>
+        <a
+          :for={{code, name} <- [{"de", "Deutsch"}, {"en", "English"}]}
+          id={"locale-#{code}"}
+          href={~p"/#{code}"}
+          lang={code}
+          hreflang={code}
+          aria-current={if(code == @locale, do: "page")}
+          class="gi-lang-link"
+        >
+          {name}
+        </a>
       </nav>
     </header>
 
-    <main class="px-4 py-12 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
-      </div>
+    <main class="gi-main">
+      {render_slot(@inner_block)}
     </main>
 
     <.flash_group flash={@flash} />
@@ -77,7 +69,7 @@ defmodule GetInTouchWeb.Layouts do
 
   def flash_group(assigns) do
     ~H"""
-    <div id={@id} aria-live="polite">
+    <div id={@id} class="gi-flash-group" aria-live="polite">
       <.flash kind={:info} flash={@flash} />
       <.flash kind={:error} flash={@flash} />
     </div>

@@ -1,32 +1,26 @@
 <Layouts.app flash={@flash} locale={@locale}>
-  <div id="booking-done" class="space-y-8">
-    <header class="space-y-4">
-      <div class="flex size-12 items-center justify-center rounded-full bg-emerald-100">
-        <.icon name="hero-check" class="size-6 text-emerald-700" />
+  <div id="booking-done" class="gi-step">
+    <header class="gi-intro">
+      <div class="gi-success-icon">
+        <.icon name="hero-check" class="gi-icon-lg" />
       </div>
-      <h1 class="text-3xl font-semibold tracking-tight text-balance text-zinc-900">
-        {gettext("Your intro call is booked")}
-      </h1>
+      <h1 class="gi-title">{gettext("Your intro call is booked")}</h1>
       <.slot_summary start={@start} time_zone={@time_zone} locale={@locale} minutes={@config.slot_minutes} />
     </header>
 
-    <div class="space-y-3 text-zinc-700">
-      <p :if={@config.meeting_url}>
+    <div class="gi-section">
+      <p :if={@config.meeting_url} class="gi-text">
         {gettext("Video call:")}
-        <a href={@config.meeting_url} class="font-medium text-zinc-900 underline underline-offset-4">
-          {@config.meeting_url}
-        </a>
+        <a href={@config.meeting_url} class="gi-link">{@config.meeting_url}</a>
       </p>
-      <p :if={!@config.meeting_url} id="meeting-link-later">
+      <p :if={!@config.meeting_url} id="meeting-link-later" class="gi-text">
         {gettext("You'll get the link for the video call by mail before the call.")}
       </p>
-      <p>{gettext("A confirmation with the invitation for your calendar is on its way to your inbox.")}</p>
-      <p class="text-sm">
-        <a
-          id="cancel-link"
-          href={~p"/cancel/#{@token}"}
-          class="text-zinc-600 underline underline-offset-4 hover:text-zinc-900"
-        >
+      <p class="gi-text">
+        {gettext("A confirmation with the invitation for your calendar is on its way to your inbox.")}
+      </p>
+      <p class="gi-hint">
+        <a id="cancel-link" href={~p"/cancel/#{@token}"} class="gi-link">
           {gettext("Can't make it? Cancel the call")}
         </a>
       </p>

@@ -49,7 +49,6 @@ defmodule GetInTouch.MixProject do
       {:lazy_html, ">= 0.1.0", only: :test},
       {:phoenix_test, "~> 0.14.0", only: :test, runtime: false},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
-      {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons,
        github: "tailwindlabs/heroicons", tag: "v2.2.0", sparse: "optimized", app: false, compile: false, depth: 1},
       {:swoosh, "~> 1.16"},
@@ -90,11 +89,11 @@ defmodule GetInTouch.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "localize.download_locales", "assets.setup", "assets.build"],
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind get_in_touch", "esbuild get_in_touch"],
+      "assets.setup": ["esbuild.install --if-missing"],
+      "assets.build": ["compile", "esbuild get_in_touch", "esbuild get_in_touch_css"],
       "assets.deploy": [
-        "tailwind get_in_touch --minify",
         "esbuild get_in_touch --minify",
+        "esbuild get_in_touch_css --minify",
         "phx.digest"
       ],
       precommit: [

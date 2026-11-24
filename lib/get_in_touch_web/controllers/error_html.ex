@@ -38,16 +38,16 @@ defmodule GetInTouchWeb.ErrorHTML do
         <title>{elem(@de, 0)} · {elem(@en, 0)}</title>
         <link rel="stylesheet" href={~p"/assets/css/app.css"} />
       </head>
-      <body>
-        <main id={"error-#{@status}"} class="mx-auto max-w-2xl space-y-10 px-4 py-20 sm:px-6 lg:px-8">
-          <p class="text-sm font-semibold text-zinc-500">{@status}</p>
-          <section class="space-y-2">
-            <h1 class="text-3xl font-semibold tracking-tight text-zinc-900">{elem(@de, 0)}</h1>
-            <p :if={elem(@de, 1) != ""} class="text-zinc-600">{elem(@de, 1)}</p>
+      <body class="gi-page">
+        <main id={"error-#{@status}"} class="gi-main gi-error">
+          <p class="gi-error-status">{@status}</p>
+          <section class="gi-intro">
+            <h1 class="gi-title">{elem(@de, 0)}</h1>
+            <p :if={elem(@de, 1) != ""} class="gi-lead">{elem(@de, 1)}</p>
           </section>
-          <section lang="en" class="space-y-2">
-            <h2 class="text-2xl font-semibold tracking-tight text-zinc-900">{elem(@en, 0)}</h2>
-            <p :if={elem(@en, 1) != ""} class="text-zinc-600">{elem(@en, 1)}</p>
+          <section lang="en" class="gi-intro">
+            <h2 class="gi-title gi-title-sm">{elem(@en, 0)}</h2>
+            <p :if={elem(@en, 1) != ""} class="gi-lead">{elem(@en, 1)}</p>
           </section>
         </main>
       </body>

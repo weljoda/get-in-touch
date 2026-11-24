@@ -27,7 +27,7 @@ config :get_in_touch, GetInTouchWeb.Endpoint,
   secret_key_base: "nAh4grzNajQuF/NjHDz5jk5ffDmCpJHjFrD/1X31UNNaYioAhA/w5qeVZf2qYM/9",
   watchers: [
     esbuild: {Esbuild, :install_and_run, [:get_in_touch, ~w(--sourcemap=inline --watch)]},
-    tailwind: {Tailwind, :install_and_run, [:get_in_touch, ~w(--watch)]}
+    esbuild_css: {Esbuild, :install_and_run, [:get_in_touch_css, ~w(--watch)]}
   ]
 
 # ## SSL Support
