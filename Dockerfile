@@ -58,7 +58,7 @@ COPY rel rel
 RUN mix release
 
 # The final image holds only the release and its runtime needs.
-FROM docker.io/debian:trixie-20260918-slim AS final
+FROM docker.io/debian:trixie-20261104-slim AS final
 
 # curl: the container healthcheck (GET /health). libsctp1: OTP 29's socket
 # module looks for it at boot and logs a warning without it.
