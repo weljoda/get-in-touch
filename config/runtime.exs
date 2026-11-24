@@ -44,6 +44,11 @@ end
 # Checked at boot (GetInTouch.Application).
 config :get_in_touch, GetInTouchWeb.ContentSecurityPolicy, frame_ancestors: System.get_env("CSP_FRAME_ANCESTORS")
 
+# A stylesheet loaded after app.css to restyle the pages (README, "Page
+# design"), e.g. "https://example.com/css/get-in-touch.css". Checked at boot
+# (GetInTouchWeb.Theme); its origin is allowed in the CSP.
+config :get_in_touch, GetInTouchWeb.Theme, css_url: System.get_env("THEME_CSS_URL")
+
 # ## Booking
 #
 # Raw values, parsed and checked at boot by GetInTouch.Booking.Config (see

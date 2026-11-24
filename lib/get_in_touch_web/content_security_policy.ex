@@ -2,7 +2,9 @@ defmodule GetInTouchWeb.ContentSecurityPolicy do
   @moduledoc """
   Sets the `content-security-policy` header of the browser pages.
 
-  Only own scripts, styles, images and fonts, nothing inline. `form-action`
+  Only own scripts, styles, images and fonts, nothing inline. A theme
+  stylesheet (`GetInTouchWeb.Theme`) adds its origin for styles, fonts and
+  images. `form-action`
   covers the booking forms, which post to this app.
 
   Framing is configurable, so the booking pages can be embedded in a homepage
@@ -27,9 +29,6 @@ defmodule GetInTouchWeb.ContentSecurityPolicy do
   @base_directives [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self'",
-    "img-src 'self' data:",
-    "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -41,7 +40,11 @@ defmodule GetInTouchWeb.ContentSecurityPolicy do
 
   @impl Plug
   def call(conn, _opts) do
-    put_resp_header(conn, "content-security-policy", policy(["'self'" | frame_ancestors!()]))
+    put_resp_header(
+      conn,
+      "content-security-policy",
+      policy(["'self'" | frame_ancestors!()], GetInTouchWeb.Theme.css_origin!())
+    )
   end
 
   @doc "The configured frame ancestors, parsed. Raises on an invalid value."
@@ -73,5 +76,20 @@ defmodule GetInTouchWeb.ContentSecurityPolicy do
     end
   end
 
-  defp policy(ancestors), do: Enum.join(@base_directives ++ ["frame-ancestors " <> Enum.join(ancestors, " ")], "; ")
+  # A theme stylesheet (THEME_CSS_URL) may load styles, fonts and images from
+  # its own origin.
+  defp policy(ancestors, theme_origin) do
+    theme = if theme_origin, do: " " <> theme_origin, else: ""
+
+    Enum.join(
+      @base_directives ++
+        [
+          "style-src 'self'" <> theme,
+          "font-src 'self'" <> theme,
+          "img-src 'self' data:" <> theme,
+          "frame-ancestors " <> Enum.join(ancestors, " ")
+        ],
+      "; "
+    )
+  end
 end

@@ -25,10 +25,10 @@ Self-hosted contact form + intro call booking for static websites (Phoenix, CalD
 ## CSS
 
 - **Plain CSS, no Tailwind, no daisyUI.** All styles live in `assets/css/app.css`, bundled by esbuild (`mix esbuild get_in_touch_css`).
-- **Only `gi-` prefixed class names**, one per element role (`gi-title`, `gi-slot`, `gi-button-primary`, …). They are a stable API for styling: don't rename or remove one without need, and add a class for every new element a theme could want to style. No utility classes in templates.
+- **Only `gi-` prefixed class names**, one per element role (`gi-title`, `gi-slot`, `gi-button-primary`, …). They are a public API for themes (README, "Page design"): don't rename or remove one without need, and add a class for every new element a theme could want to style. No utility classes in templates.
 - **Every colour, radius, font and the content width comes from a `--gi-*` variable** on `:root`. New values a theme could want to change get a variable too.
 - Base rules (resets, element styles) use `:where(.gi-page) …`, so they have no specificity and every `gi-` class or theme rule overrides them.
-- Only the `app.js` and `app.css` bundles. Import vendor deps into them; no external `src`/`href` in layouts.
+- Only the `app.js` and `app.css` bundles. Import vendor deps into them; no external `src`/`href` in layouts. The one exception is the optional theme stylesheet (`THEME_CSS_URL`, `GetInTouchWeb.Theme`), whose origin the CSP allows for styles, fonts and images.
 - Icons: `<.icon name="hero-…">` renders the heroicons SVG inline. Add a new name to `@icon_names` in `CoreComponents` first.
 
 ## Tests

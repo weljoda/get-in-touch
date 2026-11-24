@@ -142,6 +142,21 @@ All configuration comes from environment variables. *Required* means the app ref
 | `BOOKING_RATE_LIMIT` | `3/3600` | Bookings per IP (IPv6: per /64) per window, as `count/seconds`. |
 | `BOOKING_CONTACT_URL_DE`, `BOOKING_CONTACT_URL_EN` | unset | Your contact page, linked below the times ("None of these times work for you?"), and when no time is free or the calendar can't be reached. |
 
+### Page design
+
+The pages are neutral and light by default. To match your site, host a stylesheet on it and point the service at it:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `THEME_CSS_URL` | unset | An `https://` stylesheet loaded after the service's own CSS. Its origin is allowed in the Content-Security-Policy for styles, fonts and images, so it can load your fonts with `@font-face`. |
+
+The service's CSS is plain CSS (`assets/css/app.css`) built on two things a theme can use:
+
+- **Variables** on `:root`: `--gi-bg`, `--gi-text`, `--gi-body`, `--gi-muted`, `--gi-subtle`, `--gi-border`, `--gi-border-strong`, `--gi-surface`, `--gi-field`, `--gi-accent`, `--gi-accent-hover`, `--gi-on-accent`, `--gi-success`, `--gi-success-bg`, `--gi-danger`, `--gi-danger-bg`, `--gi-radius`, `--gi-radius-control`, `--gi-font`, `--gi-font-heading`, `--gi-max-width`. Setting them is usually enough: colours, square or round edges, fonts.
+- **Stable class names** for everything on the pages, all starting with `gi-`: layout (`gi-page`, `gi-header`, `gi-lang-switch`, `gi-lang-link`, `gi-main`, `gi-step`, `gi-intro`, `gi-section`), text (`gi-title`, `gi-title-sm`, `gi-lead`, `gi-section-title`, `gi-text`, `gi-hint`, `gi-link`, `gi-link-arrow`, `gi-back-link`), booking (`gi-days`, `gi-day`, `gi-day-name`, `gi-day-count`, `gi-slots`, `gi-slot`, `gi-box`, `gi-summary`, `gi-summary-day`, `gi-summary-time`, `gi-summary-zone`, `gi-details`, `gi-details-topic`, `gi-success-icon`, `gi-time-zone`, `gi-select`, `gi-time-zone-button`), forms (`gi-form`, `gi-field`, `gi-label`, `gi-input`, `gi-input-invalid`, `gi-field-error`, `gi-actions`, `gi-button`, `gi-button-primary`), notices and icons (`gi-flash`, `gi-flash-info`, `gi-flash-error`, `gi-icon`, `gi-icon-md`, `gi-icon-lg`), error pages (`gi-error`, `gi-error-status`). Each page's content also has an `id` (`booking-days`, `booking-day`, `booking-details`, `booking-confirm`, `booking-done`, `cancel-confirm`, …).
+
+Your stylesheet comes after the service's, so a rule with the same selector wins, without `!important`. [`docs/theme-example.css`](docs/theme-example.css) is a starting point: dark, square edges, an accent colour, uppercase buttons.
+
 ### Mail design
 
 The confirmation and cancellation mails to visitors are HTML (with a plain-text part); your own notifications are plain text. The design is neutral with square edges: light, and dark in mail clients that support dark mode (Apple Mail, Outlook for Mac). Gmail and Outlook for Windows show the light version or darken it themselves. All settings are optional:

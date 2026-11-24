@@ -37,6 +37,7 @@ defmodule GetInTouchWeb.ErrorHTML do
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{elem(@de, 0)} · {elem(@en, 0)}</title>
         <link rel="stylesheet" href={~p"/assets/css/app.css"} />
+        <link :if={theme_css = GetInTouchWeb.Theme.css_url!()} rel="stylesheet" href={theme_css} />
       </head>
       <body class="gi-page">
         <main id={"error-#{@status}"} class="gi-main gi-error">

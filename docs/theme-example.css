@@ -1,0 +1,51 @@
+/*
+  Example theme for get-in-touch: dark, square edges, a blue accent.
+
+  Host a file like this on your website and set THEME_CSS_URL to its URL
+  (README, "Page design"). It is loaded after the service's own app.css:
+  set the --gi-* variables, and restyle single elements by their gi-* class.
+*/
+
+:root {
+  --gi-bg: #0a0b0f;
+  --gi-text: #f1f3f7;
+  --gi-body: #c5cbd6;
+  --gi-muted: #8b94a6;
+  --gi-subtle: #6b7485;
+  --gi-border: #2a3040;
+  --gi-border-strong: #3a4256;
+  --gi-surface: #11141d;
+  --gi-field: #0b0d13;
+  --gi-accent: #7aa2d4;
+  --gi-accent-hover: #9bbbe2;
+  --gi-on-accent: #0a0b0f;
+  --gi-success: #58b886;
+  --gi-success-bg: #12251c;
+  --gi-danger: #f07878;
+  --gi-danger-bg: #2a1416;
+  --gi-radius: 0;
+  --gi-radius-control: 0;
+  /* Fonts: load them with @font-face from your own origin, e.g.
+     @font-face { font-family: "My Sans"; src: url("/fonts/my-sans.woff2") format("woff2"); } */
+  --gi-font: system-ui, sans-serif;
+  --gi-font-heading: system-ui, sans-serif;
+}
+
+/* Single elements: monospace, uppercase buttons and labels. */
+.gi-button,
+.gi-section-title {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gi-section-title {
+  color: var(--gi-accent);
+  font-size: 0.75rem;
+}
+
+.gi-day:hover,
+.gi-slot:hover {
+  transform: none;
+  box-shadow: none;
+}
