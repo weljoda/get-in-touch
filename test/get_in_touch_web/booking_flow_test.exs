@@ -62,6 +62,10 @@ defmodule GetInTouchWeb.BookingFlowTest do
     assert visitor.text_body =~ "https://meet.example/intro"
     assert visitor.text_body =~ "/cancel/"
     refute visitor.text_body =~ "A new website"
+    assert visitor.html_body =~ ~s(href="https://meet.example/intro")
+    assert visitor.html_body =~ "/cancel/"
+    refute visitor.html_body =~ "A new website"
+    assert owner.html_body == nil
     assert [%Swoosh.Attachment{filename: "invite.ics", data: invite}] = visitor.attachments
     assert invite =~ "METHOD:REQUEST"
     assert invite =~ "ATTENDEE;CN=Ada Lovelace"
@@ -76,6 +80,7 @@ defmodule GetInTouchWeb.BookingFlowTest do
     assert [_owner, cancellation] = received_mails()
     assert [%Swoosh.Attachment{data: cancel_ics}] = cancellation.attachments
     assert cancel_ics =~ "METHOD:CANCEL"
+    assert cancellation.html_body =~ "your intro call on"
   end
 
   test "an old cancel link doesn't cancel a later booking of the same slot", ctx do

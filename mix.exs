@@ -54,6 +54,7 @@ defmodule GetInTouch.MixProject do
        github: "tailwindlabs/heroicons", tag: "v2.2.0", sparse: "optimized", app: false, compile: false, depth: 1},
       {:swoosh, "~> 1.16"},
       {:gen_smtp, "~> 1.3"},
+      {:mjml_eex, "~> 0.13.0"},
       {:req, "~> 0.5"},
       {:remote_ip, "~> 1.3"},
       {:hammer, "~> 7.6"},

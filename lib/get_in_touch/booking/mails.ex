@@ -5,7 +5,9 @@ defmodule GetInTouch.Booking.Mails do
   and the booking time zone, with the visitor in `Reply-To`.
 
   The visitor's mails don't repeat the topic: someone could book with another
-  person's address and put spam in the topic.
+  person's address and put spam in the topic. They carry an HTML part (MJML
+  templates in `mail_templates/`, styled by `GetInTouch.MailTheme`) and the
+  same content as plain text.
   """
   use Gettext, backend: GetInTouchWeb.Gettext
 
@@ -14,7 +16,9 @@ defmodule GetInTouch.Booking.Mails do
   alias GetInTouch.Booking.Booking
   alias GetInTouch.Booking.Config
   alias GetInTouch.Booking.Invite
+  alias GetInTouch.Booking.MailTemplates
   alias GetInTouch.Format
+  alias GetInTouch.MailTheme
 
   @doc "To the visitor: the booking with the invite."
   @spec confirmation(Booking.t(), Config.t(), String.t()) :: Swoosh.Email.t()
@@ -43,10 +47,21 @@ defmodule GetInTouch.Booking.Mails do
           cancel_url: cancel_url
         )
 
+      title = gettext("Your intro call: %{moment}", moment: moment)
+
+      html =
+        MailTemplates.Confirmation.render(
+          html_assigns(booking, title, moment,
+            meeting_url: config.meeting_url,
+            cancel_url: cancel_url
+          )
+        )
+
       booking
       |> to_visitor()
-      |> subject(gettext("Your intro call: %{moment}", moment: moment))
+      |> subject(title)
       |> text_body(body)
+      |> html_body(html)
       |> attachment(calendar_attachment(Invite.request(booking, config, cancel_url), "REQUEST"))
     end)
   end
@@ -68,10 +83,13 @@ defmodule GetInTouch.Booking.Mails do
           moment: moment
         )
 
+      title = gettext("Cancelled: intro call %{moment}", moment: moment)
+
       booking
       |> to_visitor()
-      |> subject(gettext("Cancelled: intro call %{moment}", moment: moment))
+      |> subject(title)
       |> text_body(body)
+      |> html_body(MailTemplates.Cancellation.render(html_assigns(booking, title, moment)))
       |> attachment(calendar_attachment(Invite.cancel(booking, config), "CANCEL"))
     end)
   end
@@ -113,6 +131,19 @@ defmodule GetInTouch.Booking.Mails do
 
     #{booking.topic}
     """
+  end
+
+  # Everything in the assigns is escaped by the templates (Phoenix.HTML).
+  defp html_assigns(booking, title, moment, extra \\ []) do
+    [
+      lang: booking.locale,
+      title: title,
+      preview: moment,
+      theme: MailTheme.fetch!(),
+      brand: Application.fetch_env!(:get_in_touch, :email)[:from_name],
+      name: booking.name || "",
+      moment: moment
+    ] ++ extra
   end
 
   defp to_visitor(booking) do

@@ -70,6 +70,17 @@ if config_env() != :test do
     uid_domain: System.get_env("PHX_HOST")
 end
 
+# ## Mail design
+#
+# Look of the HTML mails to visitors, parsed and checked at boot by
+# GetInTouch.MailTheme. All optional; see README.md, "Mail design".
+if config_env() != :test do
+  config :get_in_touch, GetInTouch.MailTheme,
+    accent_color: System.get_env("EMAIL_ACCENT_COLOR"),
+    logo_url: System.get_env("EMAIL_LOGO_URL"),
+    footer_url: System.get_env("EMAIL_FOOTER_URL")
+end
+
 if config_env() == :prod do
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you

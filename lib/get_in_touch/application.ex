@@ -15,6 +15,7 @@ defmodule GetInTouch.Application do
     _ = ContentSecurityPolicy.frame_ancestors!()
     _ = Contact.Config.fetch!()
     _ = Booking.Config.fetch!()
+    _ = GetInTouch.MailTheme.fetch!()
 
     children = [
       GetInTouchWeb.Telemetry,

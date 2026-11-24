@@ -142,6 +142,18 @@ All configuration comes from environment variables. *Required* means the app ref
 | `BOOKING_RATE_LIMIT` | `3/3600` | Bookings per IP (IPv6: per /64) per window, as `count/seconds`. |
 | `BOOKING_CONTACT_URL_DE`, `BOOKING_CONTACT_URL_EN` | unset | Your contact page, linked when no time is free or the calendar can't be reached. |
 
+### Mail design
+
+The confirmation and cancellation mails to visitors are HTML (with a plain-text part); your own notifications are plain text. The design is neutral with square edges: light, and dark in mail clients that support dark mode (Apple Mail, Outlook for Mac). Gmail and Outlook for Windows show the light version or darken it themselves. All settings are optional:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `EMAIL_ACCENT_COLOR` | text colour | Button and label colour, as `#rrggbb`, in both modes. The button text turns dark or white to stay readable; labels fall back to the text colour where the accent is too light (or too dark) to read. |
+| `EMAIL_LOGO_URL` | unset: `EMAIL_FROM_NAME` as text | Logo at the top, shown 160 px wide. Must be `https://`; use a PNG at twice that width (SVG doesn't show in many mail clients) that works on light and dark backgrounds. |
+| `EMAIL_FOOTER_URL` | unset | Link to your website in the footer. |
+
+The templates are [MJML](https://mjml.io) in `lib/get_in_touch/booking/mail_templates/` (`layout.mjml.eex` for header and footer, one file per mail), compiled with [`mjml_eex`](https://hex.pm/packages/mjml_eex) without Node.js. For more than colours and logo, change them in a fork. Their texts go through Gettext like the pages, and every value is HTML-escaped. To preview a mail, book a call on the dev server and open `/dev/mailbox`.
+
 **Hetzner webmail:** the CalDAV server is `https://webmail.your-server.de/rpc/calendars/<email>/<calendar>/`. Thunderbird shows a calendar's URL in its properties. The login is the mailbox address and its password.
 
 ## Deployment

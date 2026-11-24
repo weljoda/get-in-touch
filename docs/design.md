@@ -127,6 +127,8 @@ All requests use `Req` with Basic Auth.
 - **To `NOTIFY_EMAIL`:** notification with all details and the visitor's locale.
 - **On cancel:** to the visitor a cancellation (`METHOD:CANCEL`, same UID), to `NOTIFY_EMAIL` a note.
 
+The visitor's mails are HTML from MJML templates (`mjml_eex`, compiled in Rust at runtime, no Node.js) plus the same text as plain text. They are light, with a `prefers-color-scheme: dark` palette for clients that support it. Their look comes from `EMAIL_ACCENT_COLOR`, `EMAIL_LOGO_URL` and `EMAIL_FOOTER_URL`, checked strictly at boot because they go into HTML attributes; everything else is escaped by the templates. The notifications to the site owner stay plain text.
+
 If the mail to the visitor fails after the event was written, the booking stands: the confirmation page shows the details and the cancel link, and the notification tells the site owner.
 
 ### Cancel token
