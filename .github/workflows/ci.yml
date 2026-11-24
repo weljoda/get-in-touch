@@ -15,7 +15,7 @@ jobs:
     env:
       MIX_ENV: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Keep in step with mise.toml and the Dockerfile.
       - uses: erlef/setup-beam@v1
@@ -44,5 +44,5 @@ jobs:
     name: Docker image
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build --tag get-in-touch:ci .
