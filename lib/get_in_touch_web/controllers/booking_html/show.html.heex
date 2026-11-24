@@ -11,11 +11,14 @@
     </header>
 
     <div class="space-y-3 text-zinc-700">
-      <p>
+      <p :if={@config.meeting_url}>
         {gettext("Video call:")}
         <a href={@config.meeting_url} class="font-medium text-zinc-900 underline underline-offset-4">
           {@config.meeting_url}
         </a>
+      </p>
+      <p :if={!@config.meeting_url} id="meeting-link-later">
+        {gettext("You'll get the link for the video call by mail before the call.")}
       </p>
       <p>{gettext("A confirmation with the invitation for your calendar is on its way to your inbox.")}</p>
       <p class="text-sm">

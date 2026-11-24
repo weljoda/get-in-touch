@@ -68,7 +68,7 @@ defmodule GetInTouch.Booking.Config do
             do: hd(busy_urls),
             else: collection_url!(raw[:booking_url], "CALDAV_BOOKING_URL")
           ),
-        meeting_url: EnvValue.url!(raw[:meeting_url], "MEETING_URL", @context),
+        meeting_url: optional_url(raw[:meeting_url], "MEETING_URL"),
         contact_urls: contact_urls!(raw[:contact_urls] || %{}),
         time_zone: time_zone!(raw[:time_zone]),
         slot_minutes: EnvValue.positive_integer!(raw[:slot_minutes], "SLOT_MINUTES", 30),
@@ -82,6 +82,10 @@ defmodule GetInTouch.Booking.Config do
       %__MODULE__{enabled?: false}
     end
   end
+
+  # Unset: mails and pages say the link follows by mail.
+  defp optional_url(value, _name) when value in [nil, ""], do: nil
+  defp optional_url(value, name), do: EnvValue.url!(value, name, @context)
 
   # Collection URLs end with a slash, so resource names can be appended.
   defp collection_url!(value, name) do

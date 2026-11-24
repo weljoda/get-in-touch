@@ -53,6 +53,23 @@ defmodule GetInTouch.Booking.MailsTest do
     end
   end
 
+  test "without MEETING_URL the visitor is told the link follows, and the owner is reminded" do
+    config = %{@config | meeting_url: nil}
+    booking = booking("Ana")
+    mail = Mails.confirmation(booking, config, "https://call.example/cancel/abc")
+    note = "Den Link zum Videogespräch bekommst du vor dem Termin per Mail."
+
+    assert mail.text_body =~ note
+    assert mail.html_body =~ note
+    refute mail.html_body =~ "Zum Videogespräch"
+    assert [%Swoosh.Attachment{data: invite}] = mail.attachments
+    refute invite =~ "LOCATION"
+    assert invite =~ "Den Link zum Videogespr"
+
+    assert Mails.booked(booking, config).text_body =~ "MEETING_URL"
+    refute Mails.booked(booking, @config).text_body =~ "MEETING_URL"
+  end
+
   test "the owner's notifications stay plain text" do
     assert Mails.booked(booking("Ana"), @config).html_body == nil
   end

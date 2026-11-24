@@ -21,15 +21,15 @@ msgstr ""
 msgid "Book an intro call"
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/cancellation.ex:25
-#: lib/get_in_touch/booking/mail_templates/confirmation.ex:25
+#: lib/get_in_touch/booking/mail_templates/cancellation.ex:45
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:45
 #: lib/get_in_touch_web/components/layouts/root.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Intro call"
 msgstr ""
 
 #: lib/get_in_touch/booking/invite.ex:27
-#: lib/get_in_touch/booking/mails.ex:129
+#: lib/get_in_touch/booking/mails.ex:134
 #: lib/get_in_touch/contact/notification.ex:37
 #: lib/get_in_touch_web/components/layouts.ex:37
 #, elixir-autogen, elixir-format
@@ -42,7 +42,7 @@ msgid "Contact form: %{name}"
 msgstr ""
 
 #: lib/get_in_touch/booking/invite.ex:26
-#: lib/get_in_touch/booking/mails.ex:128
+#: lib/get_in_touch/booking/mails.ex:133
 #: lib/get_in_touch/contact/notification.ex:36
 #: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:11
 #: lib/get_in_touch_web/controllers/booking_html/new.html.heex:18
@@ -51,7 +51,7 @@ msgid "Email"
 msgstr ""
 
 #: lib/get_in_touch/booking/invite.ex:25
-#: lib/get_in_touch/booking/mails.ex:127
+#: lib/get_in_touch/booking/mails.ex:132
 #: lib/get_in_touch/contact/notification.ex:35
 #: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:9
 #: lib/get_in_touch_web/controllers/booking_html/new.html.heex:17
@@ -76,7 +76,7 @@ msgid_plural "%{count} times"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/get_in_touch_web/controllers/booking_html/show.html.heex:20
+#: lib/get_in_touch_web/controllers/booking_html/show.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "A confirmation with the invitation for your calendar is on its way to your inbox."
 msgstr ""
@@ -107,12 +107,12 @@ msgstr ""
 msgid "Booking…"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/show.html.heex:27
+#: lib/get_in_touch_web/controllers/booking_html/show.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "Can't make it? Cancel the call"
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/confirmation.ex:32
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:56
 #: lib/get_in_touch_web/controllers/cancel_html/edit.html.heex:13
 #, elixir-autogen, elixir-format
 msgid "Cancel the call"
@@ -143,11 +143,6 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-#: lib/get_in_touch/booking/mails.ex:30
-#, elixir-autogen, elixir-format
-msgid "Hello %{name},\n\nyour intro call is booked:\n\n%{moment}\n\nVideo call: %{meeting_url}\n\nThe invitation for your calendar is attached.\n\nCan't make it? Cancel here: %{cancel_url}\n"
-msgstr ""
-
 #: lib/get_in_touch/booking/mails.ex:76
 #, elixir-autogen, elixir-format
 msgid "Hello %{name},\n\nyour intro call on %{moment} is cancelled.\n"
@@ -158,12 +153,12 @@ msgstr ""
 msgid "Intro call booked: %{name}, %{moment}"
 msgstr ""
 
-#: lib/get_in_touch/booking/mails.ex:118
+#: lib/get_in_touch/booking/mails.ex:123
 #, elixir-autogen, elixir-format
 msgid "Intro call cancelled: %{name}, %{moment}"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:100
+#: lib/get_in_touch/booking/invite.ex:109
 #, elixir-autogen, elixir-format
 msgid "Intro call with %{name}"
 msgstr ""
@@ -173,7 +168,7 @@ msgstr ""
 msgid "Intro call: %{name}"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/day.html.heex:32
+#: lib/get_in_touch_web/controllers/booking_html/day.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "No free times left on this day."
 msgstr ""
@@ -228,7 +223,7 @@ msgstr ""
 msgid "The calendar can't be reached right now"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:40
+#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:41
 #, elixir-autogen, elixir-format
 msgid "There are no free times in the coming weeks. Please get in touch in writing instead."
 msgstr ""
@@ -255,7 +250,7 @@ msgid "This time is no longer available"
 msgstr ""
 
 #: lib/get_in_touch/booking/invite.ex:28
-#: lib/get_in_touch/booking/mails.ex:130
+#: lib/get_in_touch/booking/mails.ex:135
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr ""
@@ -278,11 +273,6 @@ msgstr ""
 #: lib/get_in_touch_web/controllers/booking_html/show.html.heex:15
 #, elixir-autogen, elixir-format
 msgid "Video call:"
-msgstr ""
-
-#: lib/get_in_touch/booking/invite.ex:57
-#, elixir-autogen, elixir-format
-msgid "Video call: %{meeting_url}\n\nTo cancel: %{cancel_url}"
 msgstr ""
 
 #: lib/get_in_touch_web/controllers/booking_html/new.html.heex:24
@@ -325,33 +315,62 @@ msgstr ""
 msgid "Write me"
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/confirmation.ex:32
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:56
 #, elixir-autogen, elixir-format
 msgid "Can't make it?"
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/cancellation.ex:26
-#: lib/get_in_touch/booking/mail_templates/confirmation.ex:26
+#: lib/get_in_touch/booking/mail_templates/cancellation.ex:46
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:46
 #, elixir-autogen, elixir-format
 msgid "Hello %{name},"
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/confirmation.ex:29
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:50
 #, elixir-autogen, elixir-format
 msgid "Join the video call"
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/confirmation.ex:30
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:54
 #, elixir-autogen, elixir-format
 msgid "The invitation for your calendar is attached."
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/confirmation.ex:27
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:47
 #, elixir-autogen, elixir-format
 msgid "your intro call is booked:"
 msgstr ""
 
-#: lib/get_in_touch/booking/mail_templates/cancellation.ex:27
+#: lib/get_in_touch/booking/mail_templates/cancellation.ex:47
 #, elixir-autogen, elixir-format
 msgid "your intro call on %{moment} is cancelled."
+msgstr ""
+
+#: lib/get_in_touch/booking/invite.ex:57
+#, elixir-autogen, elixir-format
+msgid "%{meeting}\n\nTo cancel: %{cancel_url}"
+msgstr ""
+
+#: lib/get_in_touch/booking/mails.ex:30
+#, elixir-autogen, elixir-format
+msgid "Hello %{name},\n\nyour intro call is booked:\n\n%{moment}\n\n%{meeting}\n\nThe invitation for your calendar is attached.\n\nCan't make it? Cancel here: %{cancel_url}\n"
+msgstr ""
+
+#: lib/get_in_touch/booking/mails.ex:111
+#, elixir-autogen, elixir-format
+msgid "No MEETING_URL is set: send the visitor the link for the video call."
+msgstr ""
+
+
+#: lib/get_in_touch/booking/invite.ex:83
+#, elixir-autogen, elixir-format
+msgid "Video call: %{meeting_url}"
+msgstr ""
+
+
+#: lib/get_in_touch/booking/invite.ex:81
+#: lib/get_in_touch/booking/mail_templates/confirmation.ex:52
+#: lib/get_in_touch_web/controllers/booking_html/show.html.heex:21
+#, elixir-autogen, elixir-format
+msgid "You'll get the link for the video call by mail before the call."
 msgstr ""

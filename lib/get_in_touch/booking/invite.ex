@@ -54,8 +54,8 @@ defmodule GetInTouch.Booking.Invite do
   def request(%Booking{} = booking, %Config{} = config, cancel_url) do
     Gettext.with_locale(GetInTouchWeb.Gettext, booking.locale, fn ->
       description =
-        gettext("Video call: %{meeting_url}\n\nTo cancel: %{cancel_url}",
-          meeting_url: config.meeting_url,
+        gettext("%{meeting}\n\nTo cancel: %{cancel_url}",
+          meeting: meeting_line(config),
           cancel_url: cancel_url
         )
 
@@ -71,6 +71,16 @@ defmodule GetInTouch.Booking.Invite do
       )
     end)
   end
+
+  @doc """
+  The video call line of the visitor's mail and invite: the link, or without
+  `MEETING_URL` the promise to send it. Call it inside the visitor's locale.
+  """
+  @spec meeting_line(Config.t()) :: String.t()
+  def meeting_line(%Config{meeting_url: nil}),
+    do: gettext("You'll get the link for the video call by mail before the call.")
+
+  def meeting_line(%Config{meeting_url: url}), do: gettext("Video call: %{meeting_url}", meeting_url: url)
 
   @doc "The cancellation of the visitor's invite (same UID, higher sequence)."
   @spec cancel(Booking.t(), Config.t()) :: String.t()
@@ -88,9 +98,8 @@ defmodule GetInTouch.Booking.Invite do
       {"UID", booking.uid},
       {"DTSTAMP", DateTime.utc_now()},
       {"DTSTART", booking.start},
-      {"DTEND", booking.end},
-      {"LOCATION", {:text, config.meeting_url}}
-    ]
+      {"DTEND", booking.end}
+    ] ++ if(config.meeting_url, do: [{"LOCATION", {:text, config.meeting_url}}], else: [])
   end
 
   defp visitor_parts(booking) do

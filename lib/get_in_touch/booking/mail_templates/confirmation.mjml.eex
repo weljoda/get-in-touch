@@ -2,7 +2,11 @@
 <mj-text><%= gettext("Hello %{name},", name: @name) %></mj-text>
 <mj-text><%= gettext("your intro call is booked:") %></mj-text>
 <mj-text font-size="20px" line-height="28px" font-weight="600" padding="0 0 24px 0"><%= @moment %></mj-text>
-<mj-button href="<%= @meeting_url %>"><%= gettext("Join the video call") %></mj-button>
+<%= if @meeting_url do %>
+  <mj-button href="<%= @meeting_url %>"><%= gettext("Join the video call") %></mj-button>
+<% else %>
+  <mj-text><%= gettext("You'll get the link for the video call by mail before the call.") %></mj-text>
+<% end %>
 <mj-text mj-class="muted"><%= gettext("The invitation for your calendar is attached.") %></mj-text>
 <mj-divider></mj-divider>
 <mj-text mj-class="muted"><%= gettext("Can't make it?") %> <a class="gi-link" href="<%= @cancel_url %>" style="color: <%= @theme.light.text %>;"><%= gettext("Cancel the call") %></a></mj-text>

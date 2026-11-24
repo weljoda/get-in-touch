@@ -50,6 +50,11 @@ defmodule GetInTouch.Booking.ConfigTest do
     assert %Config{enabled?: false} = Config.parse!(enabled: "false")
   end
 
+  test "MEETING_URL is optional" do
+    assert Config.parse!(Keyword.delete(@raw, :meeting_url)).meeting_url == nil
+    assert Config.parse!(Keyword.put(@raw, :meeting_url, "")).meeting_url == nil
+  end
+
   test "missing and invalid values name the variable" do
     assert_raise ArgumentError, ~r/CALDAV_PASSWORD/, fn -> Config.parse!(Keyword.delete(@raw, :password)) end
     assert_raise ArgumentError, ~r/CALDAV_BUSY_URLS/, fn -> Config.parse!(Keyword.delete(@raw, :busy_urls)) end

@@ -37,7 +37,7 @@ mix phx.server   # http://localhost:4000
 ```
 
 - **Contact form:** <http://localhost:4000/dev/contact> stands in for the form on your site. Sent mails show up in <http://localhost:4000/dev/mailbox>.
-- **Booking** is off in development unless `CALDAV_USERNAME` is set. With the `CALDAV_*` and `MEETING_URL` variables set (see below), the dev server works against your real calendar: bookings made there are real.
+- **Booking** is off in development unless `CALDAV_USERNAME` is set. With the `CALDAV_*` variables set (see below), the dev server works against your real calendar: bookings made there are real.
 
 To keep the variables in a file, copy [`.env.example`](.env.example) to `.env` (ignored by git) and load it into your shell:
 
@@ -133,7 +133,7 @@ All configuration comes from environment variables. *Required* means the app ref
 | `CALDAV_BOOKABLE_URL` | required if enabled | Collection URL of the calendar with your open windows. |
 | `CALDAV_BUSY_URLS` | required if enabled | Collection URL(s), separated by spaces, whose events block time. |
 | `CALDAV_BOOKING_URL` | first busy URL | Collection URL bookings are written to. |
-| `MEETING_URL` | required if enabled | The video call link put into every invite. |
+| `MEETING_URL` | unset | The video call link put into every invite. Unset: visitors are told they get the link by mail before the call, and your notification reminds you to send it. |
 | `BOOKING_TIME_ZONE` | `Europe/Vienna` | Your time zone: default for visitors, all-day events, your notifications. |
 | `SLOT_MINUTES` | `30` | Length of a call. |
 | `BUFFER_MINUTES` | `15` | Free time kept before and after each call. |

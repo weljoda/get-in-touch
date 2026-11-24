@@ -35,7 +35,7 @@ defmodule GetInTouch.Booking.Mails do
 
           %{moment}
 
-          Video call: %{meeting_url}
+          %{meeting}
 
           The invitation for your calendar is attached.
 
@@ -43,7 +43,7 @@ defmodule GetInTouch.Booking.Mails do
           """,
           name: booking.name,
           moment: moment,
-          meeting_url: config.meeting_url,
+          meeting: Invite.meeting_line(config),
           cancel_url: cancel_url
         )
 
@@ -103,9 +103,14 @@ defmodule GetInTouch.Booking.Mails do
       booking
       |> to_owner()
       |> subject(gettext("Intro call booked: %{name}, %{moment}", name: booking.name, moment: moment))
-      |> text_body(owner_body(booking, moment))
+      |> text_body(owner_body(booking, moment) <> link_reminder(config))
     end)
   end
+
+  defp link_reminder(%Config{meeting_url: nil}),
+    do: "\n" <> gettext("No MEETING_URL is set: send the visitor the link for the video call.") <> "\n"
+
+  defp link_reminder(%Config{}), do: ""
 
   @doc "To the owner: a booking was cancelled by the visitor."
   @spec cancelled(Booking.t(), Config.t()) :: Swoosh.Email.t()
