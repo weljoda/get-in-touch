@@ -17,9 +17,11 @@ updates:
     commit-message:
       prefix: "ci"
 
+  # Only the release image (literal FROM); the build image uses ARGs and is
+  # updated by hand together with mise.toml and the CI workflow.
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     commit-message:
       prefix: "build(docker)"

@@ -5,13 +5,15 @@
 #   - https://hub.docker.com/r/hexpm/elixir/tags - build image
 #   - https://hub.docker.com/_/debian/tags       - release image
 #
-# Keep ELIXIR_VERSION / OTP_VERSION in step with mise.toml.
+# Keep ELIXIR_VERSION / OTP_VERSION in step with mise.toml and the CI workflow.
+# The release image is a literal FROM line further down, so Dependabot can
+# update it (it doesn't resolve ARGs): it is what runs in production and
+# carries the OS security fixes. Both stay on the same Debian release (trixie).
 ARG ELIXIR_VERSION=1.20.4
 ARG OTP_VERSION=29.1
 ARG DEBIAN_VERSION=trixie-20260918-slim
 
 ARG BUILDER_IMAGE="docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="docker.io/debian:${DEBIAN_VERSION}"
 
 FROM ${BUILDER_IMAGE} AS builder
 
@@ -56,7 +58,7 @@ COPY rel rel
 RUN mix release
 
 # The final image holds only the release and its runtime needs.
-FROM ${RUNNER_IMAGE} AS final
+FROM docker.io/debian:trixie-20260918-slim AS final
 
 # curl: the container healthcheck (GET /health). libsctp1: OTP 29's socket
 # module looks for it at boot and logs a warning without it.
