@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, so newly published advisories (hex.audit, deps.audit) and a broken
+  # Docker build show up without a push. GitHub mails the owner on failure.
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
