@@ -25,7 +25,7 @@ defmodule GetInTouchWeb.ErrorHTML do
         {{message, ""}, {message, ""}}
       end)
 
-    error_page(Map.merge(assigns, %{status: status, de: de, en: en}))
+    error_page(Map.merge(assigns, %{status: status, de: de, en: en, site: GetInTouchWeb.Site.fetch!()}))
   end
 
   defp error_page(assigns) do
@@ -40,6 +40,11 @@ defmodule GetInTouchWeb.ErrorHTML do
         <link :if={theme_css = GetInTouchWeb.Theme.css_url!()} rel="stylesheet" href={theme_css} />
       </head>
       <body class="gi-page">
+        <header class="gi-header">
+          <div class="gi-header-inner">
+            <GetInTouchWeb.Layouts.brand site={@site} />
+          </div>
+        </header>
         <main id={"error-#{@status}"} class="gi-main gi-error">
           <p class="gi-error-status">{@status}</p>
           <section class="gi-intro">
@@ -51,6 +56,7 @@ defmodule GetInTouchWeb.ErrorHTML do
             <p :if={elem(@en, 1) != ""} class="gi-lead">{elem(@en, 1)}</p>
           </section>
         </main>
+        <GetInTouchWeb.Layouts.site_footer site={@site} locale="de" />
       </body>
     </html>
     """

@@ -44,6 +44,26 @@ end
 # Checked at boot (GetInTouch.Application).
 config :get_in_touch, GetInTouchWeb.ContentSecurityPolicy, frame_ancestors: System.get_env("CSP_FRAME_ANCESTORS")
 
+# The site the service belongs to: SITE_URL is linked at the top left (the
+# theme can show the logo there), the legal pages in the footer, each only
+# when set for the page's language. Checked at boot (GetInTouchWeb.Site).
+config :get_in_touch, GetInTouchWeb.Site,
+  url: System.get_env("SITE_URL"),
+  imprint: %{"de" => System.get_env("IMPRINT_URL_DE"), "en" => System.get_env("IMPRINT_URL_EN")},
+  privacy: %{"de" => System.get_env("PRIVACY_URL_DE"), "en" => System.get_env("PRIVACY_URL_EN")},
+  terms: %{"de" => System.get_env("TERMS_URL_DE"), "en" => System.get_env("TERMS_URL_EN")}
+
+# The site the service belongs to: SITE_URL is linked at the top left, with
+# the logo from SITE_LOGO_URL (else the host as text); the legal pages go in
+# the footer, each only when set for the page's language. Checked at boot
+# (GetInTouchWeb.Site).
+config :get_in_touch, GetInTouchWeb.Site,
+  url: System.get_env("SITE_URL"),
+  logo_url: System.get_env("SITE_LOGO_URL"),
+  imprint: %{"de" => System.get_env("IMPRINT_URL_DE"), "en" => System.get_env("IMPRINT_URL_EN")},
+  privacy: %{"de" => System.get_env("PRIVACY_URL_DE"), "en" => System.get_env("PRIVACY_URL_EN")},
+  terms: %{"de" => System.get_env("TERMS_URL_DE"), "en" => System.get_env("TERMS_URL_EN")}
+
 # A stylesheet loaded after app.css to restyle the pages (README, "Page
 # design"), e.g. "https://example.com/css/get-in-touch.css". Checked at boot
 # (GetInTouchWeb.Theme); its origin is allowed in the CSP.

@@ -69,6 +69,23 @@ defmodule GetInTouch.EnvValue do
     error in ArgumentError -> reraise ArgumentError, "#{name}: #{Exception.message(error)}", __STACKTRACE__
   end
 
+  @doc """
+  An optional `https://` URL that goes into an HTML attribute and whose
+  origin goes into the Content-Security-Policy: no whitespace, quotes,
+  angle brackets, backslashes, `;` or `,`. `nil` when unset.
+  """
+  @spec optional_https_url!(term(), String.t()) :: String.t() | nil
+  def optional_https_url!(value, _name) when value in [nil, ""], do: nil
+
+  def optional_https_url!(value, name) do
+    with true <- is_binary(value) and Regex.match?(~r/\Ahttps:\/\/[^\s;,'"<>\\]+\z/, value),
+         %URI{host: host} when host not in [nil, ""] <- URI.parse(value) do
+      value
+    else
+      _invalid -> raise ArgumentError, "#{name} must be an https:// URL, got: #{inspect(value)}"
+    end
+  end
+
   @doc "A list separated by spaces or commas; `[]` when unset."
   @spec list(term()) :: [String.t()]
   def list(value) when is_binary(value), do: String.split(value, [" ", ","], trim: true)

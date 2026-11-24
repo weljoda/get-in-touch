@@ -34,14 +34,5 @@ defmodule GetInTouchWeb.Theme do
       nil
   """
   @spec parse!(String.t() | nil) :: String.t() | nil
-  def parse!(value) when value in [nil, ""], do: nil
-
-  def parse!(value) do
-    with true <- Regex.match?(~r/\Ahttps:\/\/[^\s;,'"<>\\]+\z/, value),
-         %URI{host: host} when host not in [nil, ""] <- URI.parse(value) do
-      value
-    else
-      _invalid -> raise ArgumentError, "THEME_CSS_URL must be an https:// URL, got: #{inspect(value)}"
-    end
-  end
+  def parse!(value), do: GetInTouch.EnvValue.optional_https_url!(value, "THEME_CSS_URL")
 end

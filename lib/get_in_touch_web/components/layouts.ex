@@ -32,21 +32,26 @@ defmodule GetInTouchWeb.Layouts do
   slot :inner_block, required: true
 
   def app(assigns) do
+    assigns = assign(assigns, :site, GetInTouchWeb.Site.fetch!())
+
     ~H"""
     <header class="gi-header">
-      <nav :if={@locale && @language_switch} class="gi-lang-switch" aria-label={gettext("Language")}>
-        <a
-          :for={{code, name} <- [{"de", "Deutsch"}, {"en", "English"}]}
-          id={"locale-#{code}"}
-          href={~p"/#{code}"}
-          lang={code}
-          hreflang={code}
-          aria-current={if(code == @locale, do: "page")}
-          class="gi-lang-link"
-        >
-          {name}
-        </a>
-      </nav>
+      <div class="gi-header-inner">
+        <.brand site={@site} />
+        <nav :if={@locale && @language_switch} class="gi-lang-switch" aria-label={gettext("Language")}>
+          <a
+            :for={{code, name} <- [{"de", "Deutsch"}, {"en", "English"}]}
+            id={"locale-#{code}"}
+            href={~p"/#{code}"}
+            lang={code}
+            hreflang={code}
+            aria-current={if(code == @locale, do: "page")}
+            class="gi-lang-link"
+          >
+            {name}
+          </a>
+        </nav>
+      </div>
     </header>
 
     <main class="gi-main">
@@ -54,8 +59,52 @@ defmodule GetInTouchWeb.Layouts do
     </main>
 
     <.flash_group flash={@flash} />
+
+    <.site_footer site={@site} locale={@locale || default_locale()} />
     """
   end
+
+  @doc """
+  The link back to the homepage (`SITE_URL`), at the top left: the logo
+  (`SITE_LOGO_URL`, `gi-brand-logo`) or else the site's host as text
+  (`gi-brand-name`). The link's accessible name says where it goes.
+  """
+  attr :site, GetInTouchWeb.Site, required: true
+
+  def brand(assigns) do
+    assigns = assign(assigns, :host, GetInTouchWeb.Site.host(assigns.site))
+
+    ~H"""
+    <a
+      :if={@site.url}
+      id="site-link"
+      href={@site.url}
+      class="gi-brand"
+      aria-label={gettext("Back to %{site}", site: @host)}
+    >
+      <img :if={@site.logo_url} src={@site.logo_url} alt="" class="gi-brand-logo" />
+      <span :if={!@site.logo_url} class="gi-brand-name">{@host}</span>
+    </a>
+    """
+  end
+
+  @doc "Links to the legal pages for the locale (`IMPRINT_URL_*`, …); nothing when none is set."
+  attr :site, GetInTouchWeb.Site, required: true
+  attr :locale, :string, required: true
+
+  def site_footer(assigns) do
+    assigns = assign(assigns, :links, GetInTouchWeb.Site.legal_links(assigns.site, assigns.locale))
+
+    ~H"""
+    <footer :if={@links != []} class="gi-footer">
+      <nav class="gi-footer-links" aria-label={gettext("Legal")}>
+        <a :for={{id, label, url} <- @links} id={id} href={url} class="gi-footer-link">{label}</a>
+      </nav>
+    </footer>
+    """
+  end
+
+  defp default_locale, do: Application.fetch_env!(:get_in_touch, GetInTouchWeb.Gettext)[:default_locale]
 
   @doc """
   Shows the flash group with standard titles and content.

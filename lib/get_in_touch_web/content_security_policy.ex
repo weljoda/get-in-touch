@@ -43,7 +43,7 @@ defmodule GetInTouchWeb.ContentSecurityPolicy do
     put_resp_header(
       conn,
       "content-security-policy",
-      policy(["'self'" | frame_ancestors!()], GetInTouchWeb.Theme.css_origin!())
+      policy(["'self'" | frame_ancestors!()], GetInTouchWeb.Theme.css_origin!(), GetInTouchWeb.Site.logo_origin!())
     )
   end
 
@@ -78,15 +78,17 @@ defmodule GetInTouchWeb.ContentSecurityPolicy do
 
   # A theme stylesheet (THEME_CSS_URL) may load styles, fonts and images from
   # its own origin.
-  defp policy(ancestors, theme_origin) do
+  # The logo (SITE_LOGO_URL) may come from its own origin too.
+  defp policy(ancestors, theme_origin, logo_origin) do
     theme = if theme_origin, do: " " <> theme_origin, else: ""
+    images = [theme_origin, logo_origin] |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.map_join(&(" " <> &1))
 
     Enum.join(
       @base_directives ++
         [
           "style-src 'self'" <> theme,
           "font-src 'self'" <> theme,
-          "img-src 'self' data:" <> theme,
+          "img-src 'self' data:" <> images,
           "frame-ancestors " <> Enum.join(ancestors, " ")
         ],
       "; "

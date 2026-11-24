@@ -14,6 +14,7 @@ defmodule GetInTouch.Application do
     # Fail at boot, not on the first request, when the env config is invalid.
     _ = ContentSecurityPolicy.frame_ancestors!()
     _ = GetInTouchWeb.Theme.css_url!()
+    _ = GetInTouchWeb.Site.fetch!()
     _ = Contact.Config.fetch!()
     _ = Booking.Config.fetch!()
     _ = GetInTouch.MailTheme.fetch!()
