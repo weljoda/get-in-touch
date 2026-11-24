@@ -140,7 +140,7 @@ All configuration comes from environment variables. *Required* means the app ref
 | `MIN_NOTICE_HOURS` | `24` | Earliest bookable time, from now. |
 | `HORIZON_DAYS` | `28` | Latest bookable day, from today. |
 | `BOOKING_RATE_LIMIT` | `3/3600` | Bookings per IP (IPv6: per /64) per window, as `count/seconds`. |
-| `BOOKING_CONTACT_URL_DE`, `BOOKING_CONTACT_URL_EN` | unset | Your contact page, linked when no time is free or the calendar can't be reached. |
+| `BOOKING_CONTACT_URL_DE`, `BOOKING_CONTACT_URL_EN` | unset | Your contact page, linked below the times ("None of these times work for you?"), and when no time is free or the calendar can't be reached. |
 
 ### Mail design
 

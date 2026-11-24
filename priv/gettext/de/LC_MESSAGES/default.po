@@ -361,12 +361,20 @@ msgstr "Hallo %{name},\n\ndein Erstgespräch ist gebucht:\n\n%{moment}\n\n%{meet
 msgid "No MEETING_URL is set: send the visitor the link for the video call."
 msgstr "Kein MEETING_URL gesetzt: Schick den Link zum Videogespräch selbst."
 
+#: lib/get_in_touch_web/controllers/booking_html.ex:106
+#, elixir-autogen, elixir-format
+msgid "None of these times work for you?"
+msgstr "Keiner der Termine passt?"
 
 #: lib/get_in_touch/booking/invite.ex:83
 #, elixir-autogen, elixir-format
 msgid "Video call: %{meeting_url}"
 msgstr "Videogespräch: %{meeting_url}"
 
+#: lib/get_in_touch_web/controllers/booking_html.ex:108
+#, elixir-autogen, elixir-format
+msgid "Write me and we'll find another one."
+msgstr "Schreib mir, dann finden wir einen anderen."
 
 #: lib/get_in_touch/booking/invite.ex:81
 #: lib/get_in_touch/booking/mail_templates/confirmation.ex:52

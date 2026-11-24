@@ -92,5 +92,24 @@ defmodule GetInTouchWeb.BookingHTML do
     """
   end
 
+  @doc """
+  Below the times: if none of them fits, write instead. Shown when
+  `BOOKING_CONTACT_URL_*` is set for the locale.
+  """
+  attr :locale, :string, required: true
+
+  def other_time_hint(assigns) do
+    assigns = assign(assigns, :url, GetInTouch.Booking.config().contact_urls[assigns.locale])
+
+    ~H"""
+    <p :if={@url} id="other-time" class="text-sm text-zinc-600">
+      {gettext("None of these times work for you?")}
+      <a href={@url} class="font-medium text-zinc-900 underline underline-offset-4">
+        {gettext("Write me and we'll find another one.")}
+      </a>
+    </p>
+    """
+  end
+
   defp slot_params(start, time_zone), do: %{start: DateTime.to_iso8601(start), tz: time_zone}
 end

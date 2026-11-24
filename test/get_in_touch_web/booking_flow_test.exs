@@ -121,6 +121,14 @@ defmodule GetInTouchWeb.BookingFlowTest do
     assert html =~ "Please enter a valid email address."
   end
 
+  test "if no time fits, the pages point to the contact page", %{conn: conn, local_date: local_date} do
+    conn
+    |> visit("/en")
+    |> assert_has("#other-time a[href='https://example.com/en/contact']", text: "Write me")
+    |> click_link("#day-#{Date.to_iso8601(local_date)}", Format.short_day(local_date, "en"))
+    |> assert_has("#other-time", text: "None of these times work for you?")
+  end
+
   test "times follow the tz parameter", %{conn: conn, first: first, local_date: local_date} do
     html = conn |> get(~p"/en/days/#{Date.to_iso8601(local_date)}?tz=America/New_York") |> html_response(200)
 
