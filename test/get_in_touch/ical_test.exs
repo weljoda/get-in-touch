@@ -110,18 +110,21 @@ defmodule GetInTouch.ICalTest do
           {"SUMMARY", {:text, "Erstgespräch; mit Ada, Lovelace"}},
           {"DESCRIPTION", {:text, String.duplicate("Zeile mit Umlauten äöü 👋\n", 6)}},
           {"ORGANIZER", [{"CN", "get-in-touch: Johannes"}], "mailto:owner@example.com"},
-          {ICal.x_name("email"), {:text, "ada@example.com"}}
+          {ICal.x_name("email"), {:text, "ada@example.com"}},
+          {ICal.x_name("source"), {:text, ~S(a\b; c,d\n)}}
         ])
 
       assert ics =~ "METHOD:REQUEST\r\n"
       assert ics =~ "DTSTART:20261203T090000Z\r\n"
-      assert ics =~ "SUMMARY:Erstgespräch\; mit Ada\\, Lovelace\r\n"
+      assert ics =~ "SUMMARY:Erstgespräch\\; mit Ada\\, Lovelace\r\n"
       assert ics =~ ~s(ORGANIZER;CN="get-in-touch: Johannes":mailto:owner@example.com)
       assert ics |> String.split("\r\n") |> Enum.all?(&(byte_size(&1) <= 75))
       assert String.valid?(ics)
 
-      assert [%Event{uid: "id@example.com", start: ^start, x_props: %{"email" => "ada@example.com"}}] =
-               ICal.events(ics, @zone)
+      assert ics =~ ~S(X-GET-IN-TOUCH-SOURCE:a\\b\; c\,d\\n) <> "\r\n"
+
+      assert [%Event{uid: "id@example.com", start: ^start, x_props: x_props}] = ICal.events(ics, @zone)
+      assert x_props == %{"email" => "ada@example.com", "source" => ~S(a\b; c,d\n)}
     end
 
     test "raw values can't break out of their line" do

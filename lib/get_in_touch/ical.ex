@@ -268,7 +268,7 @@ defmodule GetInTouch.ICal do
   end
 
   defp unescape(value) do
-    Regex.replace(~r/\\([\;,nN])/, value, fn
+    Regex.replace(~r/\\([\\;,nN])/, value, fn
       _match, "n" -> "\n"
       _match, "N" -> "\n"
       _match, char -> char
@@ -322,7 +322,7 @@ defmodule GetInTouch.ICal do
   defp encode_value({:text, text}) do
     text
     |> String.replace("\\", "\\\\")
-    |> String.replace(";", "\;")
+    |> String.replace(";", "\\;")
     |> String.replace(",", "\\,")
     |> String.replace(~r/\r?\n/, "\\n")
   end
