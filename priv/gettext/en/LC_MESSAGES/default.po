@@ -275,19 +275,9 @@ msgstr ""
 msgid "What would you like to talk about? (optional)"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:4
-#, elixir-autogen, elixir-format
-msgid "You will get a confirmation by mail. Thanks for letting me know."
-msgstr ""
-
 #: lib/get_in_touch_web/controllers/booking_html/new.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Your details"
-msgstr ""
-
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:29
-#, elixir-autogen, elixir-format
-msgid "Your details are only used for this call: they go into my calendar and the confirmation mail, nowhere else."
 msgstr ""
 
 #: lib/get_in_touch_web/controllers/booking_html/show.html.heex:7
@@ -303,11 +293,6 @@ msgstr ""
 #: lib/get_in_touch/booking/mails.ex:51
 #, elixir-autogen, elixir-format
 msgid "Your intro call: %{moment}"
-msgstr ""
-
-#: lib/get_in_touch_web/controllers/booking_html.ex:81
-#, elixir-autogen, elixir-format
-msgid "Write me"
 msgstr ""
 
 #: lib/get_in_touch/booking/mail_templates/confirmation.ex:56
@@ -366,11 +351,6 @@ msgstr ""
 msgid "Video call: %{meeting_url}"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html.ex:99
-#, elixir-autogen, elixir-format
-msgid "Write me and we'll find another one."
-msgstr ""
-
 #: lib/get_in_touch/booking/invite.ex:79
 #: lib/get_in_touch/booking/mail_templates/confirmation.ex:52
 #: lib/get_in_touch_web/controllers/booking_html/show.html.heex:17
@@ -417,4 +397,24 @@ msgstr ""
 #: lib/get_in_touch_web/controllers/booking_html/new.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "How did you hear about us? (optional)"
+msgstr ""
+
+#: lib/get_in_touch_web/controllers/booking_html.ex:81
+#, elixir-autogen, elixir-format
+msgid "Send a message"
+msgstr ""
+
+#: lib/get_in_touch_web/controllers/booking_html.ex:99
+#, elixir-autogen, elixir-format
+msgid "Send a message and we'll find another one."
+msgstr ""
+
+#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:4
+#, elixir-autogen, elixir-format
+msgid "You will get a confirmation by mail. Thanks for the heads-up."
+msgstr ""
+
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Your details are only used for this call: they go into the calendar and the confirmation mail, nowhere else."
 msgstr ""

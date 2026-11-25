@@ -78,7 +78,7 @@ defmodule GetInTouchWeb.BookingHTML do
       href={@url}
       class="gi-link gi-link-arrow"
     >
-      {gettext("Write me")} <.icon name="hero-arrow-right-micro" />
+      {gettext("Send a message")} <.icon name="hero-arrow-right-micro" />
     </a>
     """
   end
@@ -96,7 +96,7 @@ defmodule GetInTouchWeb.BookingHTML do
     <p :if={@url} id="other-time" class="gi-hint">
       {gettext("None of these times work for you?")}
       <a href={@url} class="gi-link">
-        {gettext("Write me and we'll find another one.")}
+        {gettext("Send a message and we'll find another one.")}
       </a>
     </p>
     """

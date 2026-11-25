@@ -226,7 +226,7 @@ defmodule GetInTouchWeb.BookingFlowTest do
   test "if no time fits, the pages point to the contact page", %{conn: conn, local_date: local_date} do
     conn
     |> visit("/en")
-    |> assert_has("#other-time a[href='https://example.com/en/contact']", text: "Write me")
+    |> assert_has("#other-time a[href='https://example.com/en/contact']", text: "Send a message")
     |> click_link("#day-#{Date.to_iso8601(local_date)}", Format.short_day(local_date, "en"))
     |> assert_has("#other-time", text: "None of these times work for you?")
   end

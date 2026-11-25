@@ -201,7 +201,7 @@ msgstr "Bitte halte das Thema unter 1000 Zeichen."
 #: lib/get_in_touch_web/controllers/booking_html/calendar_error.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Please try again in a few minutes, or get in touch in writing."
-msgstr "Bitte versuch es in ein paar Minuten noch einmal, oder schreib mir."
+msgstr "Bitte versuch es in ein paar Minuten noch einmal, oder melde dich schriftlich."
 
 #: lib/get_in_touch_web/controllers/booking_html.ex:27
 #, elixir-autogen, elixir-format
@@ -221,7 +221,7 @@ msgstr "Der Kalender ist gerade nicht erreichbar"
 #: lib/get_in_touch_web/controllers/booking_html/index.html.heex:38
 #, elixir-autogen, elixir-format
 msgid "There are no free times in the coming weeks. Please get in touch in writing instead."
-msgstr "In den nächsten Wochen ist nichts frei. Bitte schreib mir stattdessen."
+msgstr "In den nächsten Wochen ist nichts frei. Bitte melde dich stattdessen schriftlich."
 
 #: lib/get_in_touch_web/controllers/booking_html/too_many.html.heex:4
 #, elixir-autogen, elixir-format
@@ -275,20 +275,10 @@ msgstr "Videogespräch:"
 msgid "What would you like to talk about? (optional)"
 msgstr "Worüber möchtest du sprechen? (optional)"
 
-#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:4
-#, elixir-autogen, elixir-format
-msgid "You will get a confirmation by mail. Thanks for letting me know."
-msgstr "Du bekommst eine Bestätigung per Mail. Danke, dass du Bescheid gibst."
-
 #: lib/get_in_touch_web/controllers/booking_html/new.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Your details"
 msgstr "Deine Angaben"
-
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:29
-#, elixir-autogen, elixir-format
-msgid "Your details are only used for this call: they go into my calendar and the confirmation mail, nowhere else."
-msgstr "Deine Angaben werden nur für dieses Gespräch verwendet: Sie landen in meinem Kalender und in der Bestätigungsmail, sonst nirgends."
 
 #: lib/get_in_touch_web/controllers/booking_html/show.html.heex:7
 #, elixir-autogen, elixir-format
@@ -304,11 +294,6 @@ msgstr "Dein Erstgespräch ist abgesagt"
 #, elixir-autogen, elixir-format
 msgid "Your intro call: %{moment}"
 msgstr "Dein Erstgespräch: %{moment}"
-
-#: lib/get_in_touch_web/controllers/booking_html.ex:81
-#, elixir-autogen, elixir-format
-msgid "Write me"
-msgstr "Schreib mir"
 
 #: lib/get_in_touch/booking/mail_templates/confirmation.ex:56
 #, elixir-autogen, elixir-format
@@ -366,11 +351,6 @@ msgstr "Keiner der Termine passt?"
 msgid "Video call: %{meeting_url}"
 msgstr "Videogespräch: %{meeting_url}"
 
-#: lib/get_in_touch_web/controllers/booking_html.ex:99
-#, elixir-autogen, elixir-format
-msgid "Write me and we'll find another one."
-msgstr "Schreib mir, dann finden wir einen anderen."
-
 #: lib/get_in_touch/booking/invite.ex:79
 #: lib/get_in_touch/booking/mail_templates/confirmation.ex:52
 #: lib/get_in_touch_web/controllers/booking_html/show.html.heex:17
@@ -418,3 +398,23 @@ msgstr "Aufmerksam geworden über"
 #, elixir-autogen, elixir-format
 msgid "How did you hear about us? (optional)"
 msgstr "Wie bist du auf uns aufmerksam geworden? (optional)"
+
+#: lib/get_in_touch_web/controllers/booking_html.ex:81
+#, elixir-autogen, elixir-format
+msgid "Send a message"
+msgstr "Nachricht schreiben"
+
+#: lib/get_in_touch_web/controllers/booking_html.ex:99
+#, elixir-autogen, elixir-format
+msgid "Send a message and we'll find another one."
+msgstr "Schreib eine Nachricht, dann finden wir einen anderen."
+
+#: lib/get_in_touch_web/controllers/cancel_html/cancelled.html.heex:4
+#, elixir-autogen, elixir-format
+msgid "You will get a confirmation by mail. Thanks for the heads-up."
+msgstr "Du bekommst eine Bestätigung per Mail. Danke, dass du Bescheid gibst."
+
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:29
+#, elixir-autogen, elixir-format
+msgid "Your details are only used for this call: they go into the calendar and the confirmation mail, nowhere else."
+msgstr "Deine Angaben werden nur für dieses Gespräch verwendet: Sie landen im Kalender und in der Bestätigungsmail, sonst nirgends."
