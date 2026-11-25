@@ -3,7 +3,7 @@ defmodule GetInTouch.Booking.Invite do
   The iCalendar texts of a booking:
 
     * `stored/2`: the event in the owner's calendar. In the owner's locale, with
-      the visitor's details (and the `source`, if any) in the description and
+      the visitor's details (and `source` and `referral`, if any) in the description and
       in `X-GET-IN-TOUCH-*` properties (read back when cancelling). No `ATTENDEE`, so a server with
       CalDAV scheduling doesn't send invites of its own.
     * `request/3` and `cancel/2`: the invite (`METHOD:REQUEST`) and its
@@ -14,6 +14,7 @@ defmodule GetInTouch.Booking.Invite do
   alias GetInTouch.Booking.Booking
   alias GetInTouch.Booking.Config
   alias GetInTouch.ICal
+  alias GetInTouch.VisitNotes
 
   @doc "The event written into the calendar."
   @spec stored(Booking.t(), Config.t()) :: String.t()
@@ -25,7 +26,7 @@ defmodule GetInTouch.Booking.Invite do
           "#{gettext("Email")}: #{booking.email}",
           "#{gettext("Language")}: #{booking.locale}",
           "#{gettext("Time zone")}: #{booking.time_zone}"
-        ] ++ source_lines(booking.source)
+        ] ++ for({label, _key, value} <- VisitNotes.fields(booking), do: "#{label}: #{value}")
 
       description = Enum.join(details ++ ["", booking.topic], "\n")
 
@@ -41,7 +42,7 @@ defmodule GetInTouch.Booking.Invite do
             {ICal.x_name("email"), {:text, booking.email}},
             {ICal.x_name("locale"), {:text, booking.locale}},
             {ICal.x_name("time-zone"), {:text, booking.time_zone}}
-          ] ++ source_props(booking.source)
+          ] ++ for({_label, key, value} <- VisitNotes.fields(booking), do: {ICal.x_name(key), {:text, value}})
       )
     end)
   end
@@ -109,12 +110,6 @@ defmodule GetInTouch.Booking.Invite do
        "mailto:" <> booking.email}
     ]
   end
-
-  defp source_lines(nil), do: []
-  defp source_lines(source), do: ["#{gettext("Source")}: #{source}"]
-
-  defp source_props(nil), do: []
-  defp source_props(source), do: [{ICal.x_name("source"), {:text, source}}]
 
   defp owner_locale, do: Application.fetch_env!(:get_in_touch, GetInTouchWeb.Gettext)[:default_locale]
 end

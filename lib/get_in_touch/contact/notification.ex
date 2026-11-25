@@ -12,6 +12,7 @@ defmodule GetInTouch.Contact.Notification do
   import Swoosh.Email
 
   alias GetInTouch.Contact.Message
+  alias GetInTouch.VisitNotes
 
   @doc "Builds the mail for `message`."
   @spec build(Message.t()) :: Swoosh.Email.t()
@@ -35,7 +36,7 @@ defmodule GetInTouch.Contact.Notification do
     #{gettext("Name")}: #{message.name}
     #{gettext("Email")}: #{message.email}
     #{gettext("Language")}: #{message.locale}
-    #{optional_lines(message)}
+    #{VisitNotes.text(message)}
     ----
 
     #{message.message}
@@ -43,14 +44,6 @@ defmodule GetInTouch.Contact.Notification do
     ----
     #{gettext("Replying to this mail answers %{name}.", name: message.name)}
     """
-  end
-
-  # Source and referral, if any. The empty line before the message stays either way.
-  defp optional_lines(message) do
-    for {label, value} <- [{gettext("Source"), message.source}, {gettext("Heard about us via"), message.referral}],
-        value,
-        into: "",
-        do: "#{label}: #{value}\n"
   end
 
   defp owner_locale, do: Application.fetch_env!(:get_in_touch, GetInTouchWeb.Gettext)[:default_locale]

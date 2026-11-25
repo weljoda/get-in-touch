@@ -46,6 +46,7 @@ defmodule GetInTouch.Booking.Writer do
       name: request.name,
       email: request.email,
       topic: request.topic,
+      referral: request.referral,
       locale: Keyword.fetch!(opts, :locale),
       time_zone: Keyword.fetch!(opts, :time_zone),
       source: Keyword.get(opts, :source)

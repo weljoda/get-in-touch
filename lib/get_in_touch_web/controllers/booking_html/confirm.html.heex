@@ -12,12 +12,15 @@
       <dd>{@request.email}</dd>
       <dt :if={@request.topic != ""}>{gettext("Topic")}</dt>
       <dd :if={@request.topic != ""} class="gi-details-topic">{@request.topic}</dd>
+      <dt :if={@request.referral}>{gettext("Heard about us via")}</dt>
+      <dd :if={@request.referral} class="gi-details-referral">{@request.referral}</dd>
     </dl>
 
     <.form for={%{}} as={:booking} id="booking-confirm-form" action={~p"/#{@locale}/bookings"} data-submit-once>
       <input type="hidden" name="booking[name]" value={@request.name} />
       <input type="hidden" name="booking[email]" value={@request.email} />
       <input type="hidden" name="booking[topic]" value={@request.topic} />
+      <input :if={@request.referral} type="hidden" name="booking[referral]" value={@request.referral} />
       <input type="hidden" name="booking[start]" value={DateTime.to_iso8601(@start)} />
       <input type="hidden" name="booking[tz]" value={@time_zone} />
       <input :if={@source} type="hidden" name="booking[source]" value={@source} />

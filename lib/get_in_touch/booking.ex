@@ -74,7 +74,8 @@ defmodule GetInTouch.Booking do
          email: event.x_props["email"],
          locale: event.x_props["locale"] || GetInTouchWeb.Locale.default(),
          time_zone: event.x_props["time-zone"] || config.time_zone,
-         source: event.x_props["source"]
+         source: event.x_props["source"],
+         referral: event.x_props["referral"]
        }}
     else
       {:error, :not_found} ->

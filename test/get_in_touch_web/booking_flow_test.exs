@@ -127,10 +127,48 @@ defmodule GetInTouchWeb.BookingFlowTest do
     assert html =~ "source=ad"
     refute html =~ ~r/>[^<]*\bad\b[^<]*</
 
-    params = %{"start" => DateTime.to_iso8601(first), "tz" => @zone, "name" => "", "source" => "ad"}
+    params = %{
+      "start" => DateTime.to_iso8601(first),
+      "tz" => @zone,
+      "name" => "",
+      "source" => "ad",
+      "referral" => "Friend"
+    }
+
     html = conn |> post(~p"/en/book", %{"booking" => params}) |> html_response(422)
+    assert html =~ ~r/name="booking\[referral\]"[^>]* value="Friend"/
     assert html =~ ~s(<input type="hidden" name="booking[source]" value="ad")
     assert html =~ "source=ad"
+  end
+
+  test "the referral is shown to the visitor before booking and reaches the owner", ctx do
+    %{conn: conn, fake: fake, first: first, local_date: local_date} = ctx
+
+    session =
+      conn
+      |> visit("/en")
+      |> click_link("#day-#{Date.to_iso8601(local_date)}", Format.short_day(local_date, "en"))
+      |> click_link("#slot-#{DateTime.to_unix(first)}", Format.time(first, @zone, "en"))
+      |> fill_in("Name", with: "Ada Lovelace")
+      |> fill_in("Email", with: "ada@example.com")
+      |> fill_in("How did you hear about us? (optional)", with: "A friend; at work")
+      |> click_button("Continue")
+      |> assert_has("#booking-confirm .gi-details-referral", text: "A friend; at work")
+      |> click_button("Book now")
+      |> assert_has("#booking-done")
+
+    assert [{_path, {ics, _etag}}] = Map.to_list(FakeCalDAV.resources(fake))
+    unfolded = String.replace(ics, "\r\n ", "")
+    assert unfolded =~ "Aufmerksam geworden über: A friend\\; at work"
+    assert unfolded =~ "X-GET-IN-TOUCH-REFERRAL:A friend\\; at work\r\n"
+
+    assert [owner, visitor] = received_mails()
+    assert owner.text_body =~ "Aufmerksam geworden über: A friend; at work\n"
+    refute visitor.text_body =~ "A friend"
+
+    session |> click_link("#cancel-link", "Cancel the call") |> click_button("Cancel the call")
+    assert [owner_cancelled, _cancellation] = received_mails()
+    assert owner_cancelled.text_body =~ "Aufmerksam geworden über: A friend; at work\n"
   end
 
   test "without a source the event and the owner mail have no source line", ctx do
@@ -141,8 +179,10 @@ defmodule GetInTouchWeb.BookingFlowTest do
     assert [{_path, {ics, _etag}}] = Map.to_list(FakeCalDAV.resources(fake))
     refute ics =~ "Herkunft"
     refute ics =~ "X-GET-IN-TOUCH-SOURCE"
+    refute ics =~ "X-GET-IN-TOUCH-REFERRAL"
     assert [owner, _visitor] = received_mails()
     refute owner.text_body =~ "Herkunft"
+    refute owner.text_body =~ "Aufmerksam"
   end
 
   test "an old cancel link doesn't cancel a later booking of the same slot", ctx do

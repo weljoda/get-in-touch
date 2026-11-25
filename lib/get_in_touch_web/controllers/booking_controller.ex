@@ -131,7 +131,7 @@ defmodule GetInTouchWeb.BookingController do
   end
 
   defp form(params, error_fields \\ []) do
-    params = Map.take(params, ~w(name email topic))
+    params = Map.take(params, ~w(name email topic referral))
     Phoenix.Component.to_form(params, as: :booking, errors: Enum.map(error_fields, &{&1, {error_message(&1), []}}))
   end
 
