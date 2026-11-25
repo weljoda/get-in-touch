@@ -20,9 +20,9 @@ defmodule GetInTouchWeb.BookingFlowTest do
     %{fake: fake, first: first, local_date: Format.local_date(first, @zone)}
   end
 
-  defp book(conn, first, local_date, name) do
+  defp book(conn, first, local_date, name, entry \\ "/en") do
     conn
-    |> visit("/en")
+    |> visit(entry)
     |> click_link("#day-#{Date.to_iso8601(local_date)}", Format.short_day(local_date, "en"))
     |> click_link("#slot-#{DateTime.to_unix(first)}", Format.time(first, @zone, "en"))
     |> fill_in("Name", with: name)
@@ -81,6 +81,68 @@ defmodule GetInTouchWeb.BookingFlowTest do
     assert [%Swoosh.Attachment{data: cancel_ics}] = cancellation.attachments
     assert cancel_ics =~ "METHOD:CANCEL"
     assert cancellation.html_body =~ "your intro call on"
+  end
+
+  test "the source travels from the entry page to the owner, never to the visitor", ctx do
+    %{conn: conn, fake: fake, first: first, local_date: local_date} = ctx
+    source = "utm_source=google; utm_campaign=a,b; ref=google.com"
+
+    session = book(conn, first, local_date, "Ada Lovelace", "/en?" <> URI.encode_query(%{source: source <> "\r\nX"}))
+    refute_has(session, "#booking-done", text: "utm_source")
+
+    # Stored once in the description, once as property; escaped and on one line.
+    assert [{_path, {ics, _etag}}] = Map.to_list(FakeCalDAV.resources(fake))
+    escaped = "utm_source=google\\; utm_campaign=a\\,b\\; ref=google.com X"
+    assert ics |> String.replace("\r\n ", "") |> String.contains?("Herkunft: #{escaped}")
+    assert ics |> String.replace("\r\n ", "") |> String.contains?("X-GET-IN-TOUCH-SOURCE:#{escaped}")
+
+    assert [owner, visitor] = received_mails()
+    assert owner.text_body =~ "Herkunft: #{source} X\n"
+    refute owner.subject =~ "utm_source"
+    refute visitor.text_body =~ "utm_source"
+    refute visitor.html_body =~ "utm_source"
+    assert [%Swoosh.Attachment{data: invite}] = visitor.attachments
+    refute invite =~ "utm_source"
+
+    # Read back from the calendar for the owner's cancellation mail.
+    session |> click_link("#cancel-link", "Cancel the call") |> click_button("Cancel the call")
+    assert [owner_cancelled, cancellation] = received_mails()
+    assert owner_cancelled.text_body =~ "Herkunft: #{source} X\n"
+    refute cancellation.text_body =~ "utm_source"
+    refute cancellation.html_body =~ "utm_source"
+    assert [%Swoosh.Attachment{data: cancel_ics}] = cancellation.attachments
+    refute cancel_ics =~ "utm_source"
+  end
+
+  test "the source survives the time zone picker, the back links and invalid details", ctx do
+    %{conn: conn, first: first, local_date: local_date} = ctx
+    day_path = "/en/days/#{Date.to_iso8601(local_date)}"
+
+    for path <- ["/en?source=ad", day_path <> "?source=ad"] do
+      html = conn |> get(path) |> html_response(200)
+      assert html =~ ~s(<input type="hidden" name="source" value="ad")
+    end
+
+    html = conn |> get(day_path <> "?source=ad&tz=#{@zone}") |> html_response(200)
+    assert html =~ "source=ad"
+    refute html =~ ~r/>[^<]*\bad\b[^<]*</
+
+    params = %{"start" => DateTime.to_iso8601(first), "tz" => @zone, "name" => "", "source" => "ad"}
+    html = conn |> post(~p"/en/book", %{"booking" => params}) |> html_response(422)
+    assert html =~ ~s(<input type="hidden" name="booking[source]" value="ad")
+    assert html =~ "source=ad"
+  end
+
+  test "without a source the event and the owner mail have no source line", ctx do
+    %{conn: conn, fake: fake, first: first, local_date: local_date} = ctx
+
+    book(conn, first, local_date, "Ada Lovelace")
+
+    assert [{_path, {ics, _etag}}] = Map.to_list(FakeCalDAV.resources(fake))
+    refute ics =~ "Herkunft"
+    refute ics =~ "X-GET-IN-TOUCH-SOURCE"
+    assert [owner, _visitor] = received_mails()
+    refute owner.text_body =~ "Herkunft"
   end
 
   test "an old cancel link doesn't cancel a later booking of the same slot", ctx do

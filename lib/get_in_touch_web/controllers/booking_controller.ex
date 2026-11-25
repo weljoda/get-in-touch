@@ -5,7 +5,9 @@ defmodule GetInTouchWeb.BookingController do
   the meantime is noticed early; the final write checks once more.
 
   The visitor's time zone travels along as `tz` parameter (see
-  `GetInTouchWeb.TimeZone`).
+  `GetInTouchWeb.TimeZone`). So does the optional `source` (where the visit
+  came from, see `GetInTouch.Validation.source/1`), from the entry page's
+  query up to the stored event. It is never shown on the pages.
   """
   use GetInTouchWeb, :controller
 
@@ -13,6 +15,7 @@ defmodule GetInTouchWeb.BookingController do
   alias GetInTouch.Booking.Request
   alias GetInTouch.Format
   alias GetInTouch.RateLimiter
+  alias GetInTouch.Validation
   alias GetInTouchWeb.BookingToken
   alias GetInTouchWeb.TimeZone
 
@@ -68,7 +71,11 @@ defmodule GetInTouchWeb.BookingController do
          {:ok, start} <- parse_start(params["start"]),
          {:ok, request} <- Request.new(params),
          {:ok, booking} <-
-           Booking.book(start, request, locale: conn.assigns.locale, time_zone: conn.assigns.time_zone) do
+           Booking.book(start, request,
+             locale: conn.assigns.locale,
+             time_zone: conn.assigns.time_zone,
+             source: conn.assigns.source
+           ) do
       token = BookingToken.sign(booking)
       _sent = Booking.send_confirmation(booking, url(~p"/cancel/#{token}"))
 
@@ -145,6 +152,7 @@ defmodule GetInTouchWeb.BookingController do
     conn
     |> assign(:config, config)
     |> assign(:time_zone, time_zone)
+    |> assign(:source, Validation.source(conn.params["source"] || get_in(conn.params, ["booking", "source"])))
     |> assign(:time_zones, TimeZone.options(time_zone, config.time_zone))
   end
 end

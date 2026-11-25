@@ -66,4 +66,61 @@ defmodule GetInTouchWeb.ContactControllerTest do
     assert conn |> post_form(@form, nil) |> response(403)
     assert_no_email_sent()
   end
+
+  test "puts the source into the owner's mail as one line", %{conn: conn} do
+    source = "utm_source=google; landing=/kontakt\r\nBcc: victim@example.com"
+    conn = post_form(conn, Map.put(@form, "source", source))
+
+    assert redirected_to(conn, 303) == "https://example.com/en/contact/thanks"
+
+    assert_email_sent(fn email ->
+      assert email.text_body =~ "Sprache: en\nHerkunft: utm_source=google; landing=/kontakt Bcc: victim@example.com\n"
+      refute email.subject =~ "utm_source"
+      assert email.headers == %{}
+    end)
+  end
+
+  test "without a source there is no source line", %{conn: conn} do
+    post_form(conn, Map.put(@form, "source", " "))
+
+    assert_email_sent(fn email -> not String.contains?(email.text_body, "Herkunft") end)
+  end
+
+  test "a too long source is cut, the message still sent", %{conn: conn} do
+    conn = post_form(conn, Map.put(@form, "source", String.duplicate("a", 600)))
+
+    assert redirected_to(conn, 303) == "https://example.com/en/contact/thanks"
+
+    assert_email_sent(fn email ->
+      assert email.text_body =~ "Herkunft: #{String.duplicate("a", 500)}\n"
+    end)
+  end
+
+  test "puts the referral into the owner's mail as one line, below the source", %{conn: conn} do
+    params = Map.merge(@form, %{"source" => "ref=google.com", "referral" => "LinkedIn\r\nBcc: victim@example.com"})
+    post_form(conn, params)
+
+    assert_email_sent(fn email ->
+      assert email.text_body =~
+               "Herkunft: ref=google.com\nAufmerksam geworden über: LinkedIn Bcc: victim@example.com\n\n----"
+
+      assert email.headers == %{}
+    end)
+  end
+
+  test "without a referral there is no referral line", %{conn: conn} do
+    post_form(conn, Map.put(@form, "referral", ""))
+
+    assert_email_sent(fn email -> not String.contains?(email.text_body, "Aufmerksam") end)
+  end
+
+  test "a too long referral is cut, the message still sent", %{conn: conn} do
+    conn = post_form(conn, Map.put(@form, "referral", String.duplicate("b", 150)))
+
+    assert redirected_to(conn, 303) == "https://example.com/en/contact/thanks"
+
+    assert_email_sent(fn email ->
+      assert email.text_body =~ "Aufmerksam geworden über: #{String.duplicate("b", 100)}\n"
+    end)
+  end
 end

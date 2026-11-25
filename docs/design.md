@@ -52,6 +52,7 @@ The static site has a plain form:
   <label>Name <input name="name" required maxlength="100" /></label>
   <label>Email <input name="email" type="email" required /></label>
   <label>Message <textarea name="message" required maxlength="5000"></textarea></label>
+  <label>How did you hear about us? (optional) <input name="referral" maxlength="100" /></label>
   <!-- Honeypot: hidden from people (CSS, not type="hidden"), filled by bots. -->
   <div style="display: none" aria-hidden="true">
     <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -75,7 +76,9 @@ A time trap (rejecting submits faster than a few seconds) is left out: the stati
 
 `/contact` can't use `protect_from_forgery`: the form is served by another site. The CSRF risk is low anyway: a forged submission can only send a message to the site owner, which anyone can do. Origin check, honeypot and rate limit cover the abuse cases. The pipeline carries a `# sobelow_skip` comment saying so.
 
-The request body is limited to 100 kB (`Plug.Parsers`), only form encoding is parsed, and `name`, `email`, `message` are filtered from the logs.
+The request body is limited to 100 kB (`Plug.Parsers`), only form encoding is parsed, and `name`, `email`, `message`, `topic`, `source` and `referral` are filtered from the logs.
+
+An optional `source` field (where the visit came from, see "Visit source" below) goes into the mail, below the language, and so does the optional `referral` ("How did you hear about us?", typed by the visitor, cleaned like `source` but cut to 100 characters).
 
 ## Booking
 
@@ -117,7 +120,7 @@ All requests use `Req` with Basic Auth.
 - **The resource name comes from the slot**, so a second booking of the same slot targets the same resource, and the server rejects it with **412**: the visitor sees "this time is no longer available".
 - **The UID is random per booking** (`<32 hex>@<PHX_HOST>`). After a cancellation the slot can be booked again; the new booking gets the same resource name but another UID, so the first visitor's old cancel link can't cancel it (see "Cancelling").
 - A single process (`GenServer`) handles bookings one at a time: it re-reads busy time for the slot and only then sends the `PUT`. That closes the gap between checking and writing, for example for overlapping slots from overlapping windows. One instance, low traffic: no lock beyond that is needed.
-- The stored event (in the owner's locale) has the visitor's name, email, locale, time zone and topic in the description, and `MEETING_URL` as location (if set; without it, the visitor is told the link follows by mail). Name, email, locale and time zone are also in `X-GET-IN-TOUCH-*` properties, read back when cancelling. It carries **no `ATTENDEE`**, so a server with CalDAV scheduling doesn't send invites of its own.
+- The stored event (in the owner's locale) has the visitor's name, email, locale, time zone, the `source` (if any) and the topic in the description, and `MEETING_URL` as location (if set; without it, the visitor is told the link follows by mail). Name, email, locale, time zone and source are also in `X-GET-IN-TOUCH-*` properties, read back when cancelling. It carries **no `ATTENDEE`**, so a server with CalDAV scheduling doesn't send invites of its own.
 
 **Cancelling:** `GET <event href>` first: the event must still carry the token's UID. Then `DELETE` with `If-Match: <ETag>`. A missing event or another UID means "already cancelled". If the `X-GET-IN-TOUCH-*` properties got lost (e.g. the event was edited in a calendar app), the event is still deleted and the owner notified, but the visitor gets no cancellation mail.
 
@@ -138,6 +141,15 @@ If the mail to the visitor fails after the event was written, the booking stands
 ### Checking a CalDAV server
 
 `mix get_in_touch.calendar` reads the calendars with the `CALDAV_*` settings from the environment and prints windows, busy time and free slots in the booking time zone. Nothing is written. In development, the dev server also uses the real calendar when `CALDAV_USERNAME` is set; otherwise booking is off there.
+
+### Visit source
+
+The site can send an opaque line about where the visit came from (campaign, click ID, landing page, referrer): the `source` form field on `/contact`, the `source` query parameter on the booking entry page. get-in-touch doesn't parse it.
+
+- **Cleaned, never rejected** (`GetInTouch.Validation.source/1`): the visitor can't see or fix it. Control characters and line breaks become spaces, bidi controls are removed, whitespace collapses, 500 characters at most. Empty or unusable means `nil`.
+- **Booking:** it travels like `tz`, as query parameter on the links and hidden `booking[source]` field in the forms. Not in the cancel token or the session: both are signed, not encrypted, and the token is in the visitor's links.
+- **Owner only:** contact mail, stored event (description and `X-GET-IN-TOUCH-SOURCE`, read back for the owner's cancellation note), the owner's booking and cancellation mails. Never in a mail header or subject, never in what the visitor gets, never shown on the pages, filtered from the logs.
+- **Stored** only where the enquiry or booking already lives, so it goes when they go.
 
 ## Internationalization
 

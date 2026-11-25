@@ -10,7 +10,12 @@
       </p>
     </header>
 
-    <.time_zone_picker time_zone={@time_zone} options={@time_zones} action={~p"/#{@locale}"} />
+    <.time_zone_picker
+      time_zone={@time_zone}
+      options={@time_zones}
+      action={~p"/#{@locale}"}
+      params={source_params(@source)}
+    />
 
     <section :if={@days != []} aria-labelledby="days-heading" class="gi-section">
       <h2 id="days-heading" class="gi-section-title">{gettext("Pick a day")}</h2>
@@ -18,7 +23,7 @@
         <li :for={{date, count} <- @days}>
           <a
             id={"day-#{Date.to_iso8601(date)}"}
-            href={~p"/#{@locale}/days/#{Date.to_iso8601(date)}?#{%{tz: @time_zone}}"}
+            href={~p"/#{@locale}/days/#{Date.to_iso8601(date)}?#{flow_params(@time_zone, @source)}"}
             class="gi-day"
           >
             <span class="gi-day-name">{Format.short_day(date, @locale)}</span>

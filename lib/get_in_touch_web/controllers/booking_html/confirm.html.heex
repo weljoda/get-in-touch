@@ -20,11 +20,12 @@
       <input type="hidden" name="booking[topic]" value={@request.topic} />
       <input type="hidden" name="booking[start]" value={DateTime.to_iso8601(@start)} />
       <input type="hidden" name="booking[tz]" value={@time_zone} />
+      <input :if={@source} type="hidden" name="booking[source]" value={@source} />
       <div class="gi-actions">
         <.button variant="primary" id="booking-submit" data-busy-label={gettext("Booking…")}>
           {gettext("Book now")}
         </.button>
-        <.back_link href={~p"/#{@locale}/book?#{slot_params(@start, @time_zone)}"}>
+        <.back_link href={~p"/#{@locale}/book?#{slot_params(@start, @time_zone, @source)}"}>
           {gettext("Change details")}
         </.back_link>
       </div>

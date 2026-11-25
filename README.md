@@ -63,6 +63,7 @@ prints what the service reads from your calendars: the bookable windows, the bus
   <label>Name <input name="name" required maxlength="100" /></label>
   <label>Email <input name="email" type="email" required /></label>
   <label>Message <textarea name="message" required maxlength="5000"></textarea></label>
+  <label>How did you hear about us? (optional) <input name="referral" maxlength="100" /></label>
   <!-- Honeypot: hidden from people (CSS, not type="hidden"), filled by bots. -->
   <div style="display: none" aria-hidden="true">
     <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -75,17 +76,30 @@ prints what the service reads from your calendars: the bookable windows, the bus
 - Keep `required` and `maxlength`: invalid input only gets the error redirect, without the typed text.
 - Create the thank-you and error pages on your site in both languages and put their URLs into `CONTACT_SUCCESS_URL_*` and `CONTACT_ERROR_URL_*`.
 - The message is mailed to `NOTIFY_EMAIL`, from `EMAIL_FROM_ADDRESS`, with the visitor in `Reply-To`. The visitor gets no copy (that would make the form a spam relay).
+- Optional: `referral`, the visitor's answer to "How did you hear about us?" (up to 100 characters, shown in your mail).
+- Optional: a hidden `source` field with where the visit came from, see [Visit source](#visit-source).
 
 ### Booking
 
 1. **Create a calendar "Bookable"** (any name) and put your open windows into it as normal events, one-off or recurring, e.g. "Tue + Thu 10:00–12:00, weekly". Its collection URL goes into `CALDAV_BOOKABLE_URL`.
 2. **Your normal calendar blocks time.** Every event in the `CALDAV_BUSY_URLS` calendars removes overlapping time from the windows, all-day events included. Events marked *free* or *cancelled* don't block. Don't list the bookable calendar there.
 3. **Bookings are written into `CALDAV_BOOKING_URL`** (by default the first busy calendar), so they block their time right away and show up in your calendar app.
-4. **Link to the service** from your site: `https://call.example.com/de` or `/en`. `/` redirects by the browser's language. To embed the pages in an iframe, allow your site in `CSP_FRAME_ANCESTORS`.
+4. **Link to the service** from your site: `https://call.example.com/de` or `/en`. `/` redirects by the browser's language. To embed the pages in an iframe, allow your site in `CSP_FRAME_ANCESTORS`. To pass on where the visit came from, add `?source=…` (see [Visit source](#visit-source)).
 
 The service cuts the windows into slots of `SLOT_MINUTES` with `BUFFER_MINUTES` in between (and around busy time), from `MIN_NOTICE_HOURS` ahead up to `HORIZON_DAYS`. Times are shown in the visitor's time zone.
 
 Visitors get a confirmation with a calendar invite and a cancel link. You get a notification with their details and topic.
+
+### Visit source
+
+Your site can tell you where an enquiry came from: ad campaign, click ID, landing page, referring site. Send it as one line of text, in any format you like, e.g. `utm_source=google; utm_campaign=spring; landing=/services; ref=google.com`:
+
+- **Contact form:** an optional form field `source` (`<input type="hidden" name="source" value="…" />`, filled by your site's script).
+- **Booking:** an optional query parameter on the entry page, `/de?source=…` or `/en?source=…`. It travels through every step up to the booking.
+
+get-in-touch doesn't parse the value. Line breaks and control characters become spaces, and it is cut to 500 characters. A bad value never fails a submission. **Only you see it:** in the contact mail, in the event in your calendar (description and `X-GET-IN-TOUCH-SOURCE`) and in the booking and cancellation mails to you. It is never shown in what the visitor gets (pages, mails, invite) and never logged by the service. A reverse proxy's access log still records the booking URL with its query.
+
+Click IDs and campaign parameters can be personal data: cover them in your site's privacy policy and consent banner.
 
 ## Configuration
 

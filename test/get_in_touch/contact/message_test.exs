@@ -36,4 +36,22 @@ defmodule GetInTouch.Contact.MessageTest do
     assert Message.new(%{@valid | "name" => ["Ada"]}, "de") == {:error, [:name]}
     assert Message.new(%{@valid | "message" => <<0xFF, 0xFE>>}, "de") == {:error, [:message]}
   end
+
+  test "source is optional, cleaned and never a reason to reject" do
+    assert {:ok, %Message{source: nil}} = Message.new(@valid, "de")
+    assert {:ok, %Message{source: "a b"}} = Message.new(Map.put(@valid, "source", "a\r\nb"), "de")
+    assert {:ok, %Message{source: source}} = Message.new(Map.put(@valid, "source", String.duplicate("a", 600)), "de")
+    assert String.length(source) == 500
+    assert {:ok, %Message{source: nil}} = Message.new(Map.put(@valid, "source", ["x"]), "de")
+  end
+
+  test "referral is optional, cleaned and never a reason to reject" do
+    assert {:ok, %Message{referral: nil}} = Message.new(@valid, "de")
+    assert {:ok, %Message{referral: "A friend"}} = Message.new(Map.put(@valid, "referral", " A friend "), "de")
+
+    assert {:ok, %Message{referral: referral}} =
+             Message.new(Map.put(@valid, "referral", String.duplicate("a", 150)), "de")
+
+    assert String.length(referral) == 100
+  end
 end

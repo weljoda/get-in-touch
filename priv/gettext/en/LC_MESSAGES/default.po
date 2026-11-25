@@ -23,7 +23,7 @@ msgstr ""
 msgid "Intro call"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:27
+#: lib/get_in_touch/booking/invite.ex:26
 #: lib/get_in_touch/booking/mails.ex:134
 #: lib/get_in_touch/contact/notification.ex:37
 #: lib/get_in_touch_web/components/layouts.ex:41
@@ -36,20 +36,20 @@ msgstr ""
 msgid "Contact form: %{name}"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:26
+#: lib/get_in_touch/booking/invite.ex:25
 #: lib/get_in_touch/booking/mails.ex:133
 #: lib/get_in_touch/contact/notification.ex:36
 #: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:11
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:18
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:25
+#: lib/get_in_touch/booking/invite.ex:24
 #: lib/get_in_touch/booking/mails.ex:132
 #: lib/get_in_touch/contact/notification.ex:35
 #: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:9
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:17
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr ""
@@ -64,7 +64,7 @@ msgstr ""
 msgid "Replying to this mail answers %{name}."
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:25
+#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "1 time"
 msgid_plural "%{count} times"
@@ -87,7 +87,7 @@ msgstr ""
 msgid "All days"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:25
+#: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "Book now"
 msgstr ""
@@ -97,7 +97,7 @@ msgstr ""
 msgid "Book this call?"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:24
+#: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Booking…"
 msgstr ""
@@ -128,12 +128,12 @@ msgstr ""
 msgid "Cancelling…"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:28
+#: lib/get_in_touch_web/controllers/booking_html/confirm.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Change details"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:32
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Continue"
 msgstr ""
@@ -153,17 +153,17 @@ msgstr ""
 msgid "Intro call cancelled: %{name}, %{moment}"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:109
+#: lib/get_in_touch/booking/invite.ex:106
 #, elixir-autogen, elixir-format
 msgid "Intro call with %{name}"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:39
+#: lib/get_in_touch/booking/invite.ex:36
 #, elixir-autogen, elixir-format
 msgid "Intro call: %{name}"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/day.html.heex:30
+#: lib/get_in_touch_web/controllers/booking_html/day.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "No free times left on this day."
 msgstr ""
@@ -173,27 +173,27 @@ msgstr ""
 msgid "Other times"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:16
+#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Pick a day"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/day.html.heex:15
+#: lib/get_in_touch_web/controllers/booking_html/day.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Pick a time"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_controller.ex:132
+#: lib/get_in_touch_web/controllers/booking_controller.ex:139
 #, elixir-autogen, elixir-format
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_controller.ex:131
+#: lib/get_in_touch_web/controllers/booking_controller.ex:138
 #, elixir-autogen, elixir-format
 msgid "Please enter your name (up to 100 characters)."
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_controller.ex:133
+#: lib/get_in_touch_web/controllers/booking_controller.ex:140
 #, elixir-autogen, elixir-format
 msgid "Please keep the topic under 1000 characters."
 msgstr ""
@@ -218,7 +218,7 @@ msgstr ""
 msgid "The calendar can't be reached right now"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:33
+#: lib/get_in_touch_web/controllers/booking_html/index.html.heex:38
 #, elixir-autogen, elixir-format
 msgid "There are no free times in the coming weeks. Please get in touch in writing instead."
 msgstr ""
@@ -244,7 +244,7 @@ msgstr ""
 msgid "This time is no longer available"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:28
+#: lib/get_in_touch/booking/invite.ex:27
 #: lib/get_in_touch/booking/mails.ex:135
 #, elixir-autogen, elixir-format
 msgid "Time zone"
@@ -270,7 +270,7 @@ msgstr ""
 msgid "Video call:"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:24
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "What would you like to talk about? (optional)"
 msgstr ""
@@ -285,7 +285,7 @@ msgstr ""
 msgid "Your details"
 msgstr ""
 
-#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:27
+#: lib/get_in_touch_web/controllers/booking_html/new.html.heex:28
 #, elixir-autogen, elixir-format
 msgid "Your details are only used for this call: they go into my calendar and the confirmation mail, nowhere else."
 msgstr ""
@@ -341,7 +341,7 @@ msgstr ""
 msgid "your intro call on %{moment} is cancelled."
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:57
+#: lib/get_in_touch/booking/invite.ex:54
 #, elixir-autogen, elixir-format
 msgid "%{meeting}\n\nTo cancel: %{cancel_url}"
 msgstr ""
@@ -361,7 +361,7 @@ msgstr ""
 msgid "None of these times work for you?"
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:83
+#: lib/get_in_touch/booking/invite.ex:80
 #, elixir-autogen, elixir-format
 msgid "Video call: %{meeting_url}"
 msgstr ""
@@ -371,7 +371,7 @@ msgstr ""
 msgid "Write me and we'll find another one."
 msgstr ""
 
-#: lib/get_in_touch/booking/invite.ex:81
+#: lib/get_in_touch/booking/invite.ex:78
 #: lib/get_in_touch/booking/mail_templates/confirmation.ex:52
 #: lib/get_in_touch_web/controllers/booking_html/show.html.heex:17
 #, elixir-autogen, elixir-format
@@ -401,4 +401,16 @@ msgstr ""
 #: lib/get_in_touch_web/site.ex:79
 #, elixir-autogen, elixir-format
 msgid "Terms"
+msgstr ""
+
+#: lib/get_in_touch/booking/invite.ex:114
+#: lib/get_in_touch/booking/mails.ex:143
+#: lib/get_in_touch/contact/notification.ex:50
+#, elixir-autogen, elixir-format
+msgid "Source"
+msgstr ""
+
+#: lib/get_in_touch/contact/notification.ex:50
+#, elixir-autogen, elixir-format
+msgid "Heard about us via"
 msgstr ""

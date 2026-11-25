@@ -102,5 +102,12 @@ defmodule GetInTouchWeb.BookingHTML do
     """
   end
 
-  defp slot_params(start, time_zone), do: %{start: DateTime.to_iso8601(start), tz: time_zone}
+  # The query of the links between the steps: time zone and source travel along.
+  defp flow_params(time_zone, source), do: Map.put(source_params(source), :tz, time_zone)
+
+  defp slot_params(start, time_zone, source),
+    do: time_zone |> flow_params(source) |> Map.put(:start, DateTime.to_iso8601(start))
+
+  defp source_params(nil), do: %{}
+  defp source_params(source), do: %{source: source}
 end

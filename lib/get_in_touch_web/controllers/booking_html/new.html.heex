@@ -1,7 +1,7 @@
 <Layouts.app flash={@flash} locale={@locale}>
   <div id="booking-details" data-time-zone-auto class="gi-step">
     <.back_link href={
-      ~p"/#{@locale}/days/#{Date.to_iso8601(Format.local_date(@start, @time_zone))}?#{%{tz: @time_zone}}"
+      ~p"/#{@locale}/days/#{Date.to_iso8601(Format.local_date(@start, @time_zone))}?#{flow_params(@time_zone, @source)}"
     }>
       {gettext("Other times")}
     </.back_link>
@@ -14,6 +14,7 @@
     <.form for={@form} id="booking-form" action={~p"/#{@locale}/book"} class="gi-form">
       <input type="hidden" name="booking[start]" value={DateTime.to_iso8601(@start)} />
       <input type="hidden" name="booking[tz]" value={@time_zone} />
+      <input :if={@source} type="hidden" name="booking[source]" value={@source} />
       <.input field={@form[:name]} label={gettext("Name")} required maxlength="100" autocomplete="name" />
       <.input field={@form[:email]} type="email" label={gettext("Email")} required autocomplete="email" />
       <.input

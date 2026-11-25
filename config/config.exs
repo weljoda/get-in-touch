@@ -70,7 +70,17 @@ config :logger, :default_formatter,
   metadata: [:request_id]
 
 # Keep form contents out of the logs (Phoenix logs params at debug level).
-config :phoenix, :filter_parameters, ["password", "secret", "token", "name", "email", "message", "topic"]
+config :phoenix, :filter_parameters, [
+  "password",
+  "secret",
+  "token",
+  "name",
+  "email",
+  "message",
+  "topic",
+  "source",
+  "referral"
+]
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason

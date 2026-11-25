@@ -28,7 +28,10 @@ defmodule GetInTouch.Booking do
     SlotCache.fetch(config, earliest, fn -> Availability.slots(config, now) end)
   end
 
-  @doc "Books `start`. `opts`: `:locale` and `:time_zone` of the visitor (required), `:now`."
+  @doc """
+  Books `start`. `opts`: `:locale` and `:time_zone` of the visitor (required),
+  `:source` (see `GetInTouch.Validation.source/1`), `:now`.
+  """
   @spec book(DateTime.t(), Request.t(), keyword()) :: {:ok, Booking.t()} | {:error, :unavailable | :taken | :calendar}
   def book(start, %Request{} = request, opts) do
     result = Writer.book(config(), start, request, opts)
@@ -70,7 +73,8 @@ defmodule GetInTouch.Booking do
          name: event.x_props["name"],
          email: event.x_props["email"],
          locale: event.x_props["locale"] || GetInTouchWeb.Locale.default(),
-         time_zone: event.x_props["time-zone"] || config.time_zone
+         time_zone: event.x_props["time-zone"] || config.time_zone,
+         source: event.x_props["source"]
        }}
     else
       {:error, :not_found} ->

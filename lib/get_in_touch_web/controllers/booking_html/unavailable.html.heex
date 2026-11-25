@@ -4,6 +4,6 @@
     <p class="gi-text">
       {gettext("Someone was quicker, or the time was just blocked. Please pick another one.")}
     </p>
-    <.back_link href={~p"/#{@locale}?#{%{tz: @time_zone}}"}>{gettext("All days")}</.back_link>
+    <.back_link href={~p"/#{@locale}?#{flow_params(@time_zone, @source)}"}>{gettext("All days")}</.back_link>
   </div>
 </Layouts.app>

@@ -1,6 +1,6 @@
 <Layouts.app flash={@flash} locale={@locale}>
   <div id="booking-day" data-time-zone-auto class="gi-step">
-    <.back_link href={~p"/#{@locale}?#{%{tz: @time_zone}}"}>{gettext("All days")}</.back_link>
+    <.back_link href={~p"/#{@locale}?#{flow_params(@time_zone, @source)}"}>{gettext("All days")}</.back_link>
 
     <header class="gi-intro">
       <h1 class="gi-title">{Format.day(@date, @time_zone, @locale)}</h1>
@@ -8,6 +8,7 @@
         time_zone={@time_zone}
         options={@time_zones}
         action={~p"/#{@locale}/days/#{Date.to_iso8601(@date)}"}
+        params={source_params(@source)}
       />
     </header>
 
@@ -17,7 +18,7 @@
         <li :for={start <- @slots}>
           <a
             id={"slot-#{DateTime.to_unix(start)}"}
-            href={~p"/#{@locale}/book?#{slot_params(start, @time_zone)}"}
+            href={~p"/#{@locale}/book?#{slot_params(start, @time_zone, @source)}"}
             class="gi-slot"
           >
             {Format.time(start, @time_zone, @locale)}

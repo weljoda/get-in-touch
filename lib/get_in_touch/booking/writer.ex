@@ -47,7 +47,8 @@ defmodule GetInTouch.Booking.Writer do
       email: request.email,
       topic: request.topic,
       locale: Keyword.fetch!(opts, :locale),
-      time_zone: Keyword.fetch!(opts, :time_zone)
+      time_zone: Keyword.fetch!(opts, :time_zone),
+      source: Keyword.get(opts, :source)
     }
 
     with {:ok, true} <- Availability.available?(config, start, now),

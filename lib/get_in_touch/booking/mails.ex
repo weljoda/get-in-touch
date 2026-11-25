@@ -133,10 +133,14 @@ defmodule GetInTouch.Booking.Mails do
     #{gettext("Email")}: #{booking.email}
     #{gettext("Language")}: #{booking.locale}
     #{gettext("Time zone")}: #{booking.time_zone}
-
+    #{source_line(booking.source)}
     #{booking.topic}
     """
   end
+
+  # The empty line before the topic stays either way.
+  defp source_line(nil), do: ""
+  defp source_line(source), do: "#{gettext("Source")}: #{source}\n"
 
   # Everything in the assigns is escaped by the templates (Phoenix.HTML).
   defp html_assigns(booking, title, moment, extra \\ []) do

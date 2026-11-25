@@ -3,8 +3,8 @@ defmodule GetInTouch.Booking.Invite do
   The iCalendar texts of a booking:
 
     * `stored/2`: the event in the owner's calendar. In the owner's locale, with
-      the visitor's details in the description and in `X-GET-IN-TOUCH-*`
-      properties (read back when cancelling). No `ATTENDEE`, so a server with
+      the visitor's details (and the `source`, if any) in the description and
+      in `X-GET-IN-TOUCH-*` properties (read back when cancelling). No `ATTENDEE`, so a server with
       CalDAV scheduling doesn't send invites of its own.
     * `request/3` and `cancel/2`: the invite (`METHOD:REQUEST`) and its
       cancellation (`METHOD:CANCEL`) mailed to the visitor, in their locale.
@@ -19,18 +19,15 @@ defmodule GetInTouch.Booking.Invite do
   @spec stored(Booking.t(), Config.t()) :: String.t()
   def stored(%Booking{} = booking, %Config{} = config) do
     Gettext.with_locale(GetInTouchWeb.Gettext, owner_locale(), fn ->
-      description =
-        Enum.join(
-          [
-            "#{gettext("Name")}: #{booking.name}",
-            "#{gettext("Email")}: #{booking.email}",
-            "#{gettext("Language")}: #{booking.locale}",
-            "#{gettext("Time zone")}: #{booking.time_zone}",
-            "",
-            booking.topic
-          ],
-          "\n"
-        )
+      details =
+        [
+          "#{gettext("Name")}: #{booking.name}",
+          "#{gettext("Email")}: #{booking.email}",
+          "#{gettext("Language")}: #{booking.locale}",
+          "#{gettext("Time zone")}: #{booking.time_zone}"
+        ] ++ source_lines(booking.source)
+
+      description = Enum.join(details ++ ["", booking.topic], "\n")
 
       ICal.calendar(
         nil,
@@ -44,7 +41,7 @@ defmodule GetInTouch.Booking.Invite do
             {ICal.x_name("email"), {:text, booking.email}},
             {ICal.x_name("locale"), {:text, booking.locale}},
             {ICal.x_name("time-zone"), {:text, booking.time_zone}}
-          ]
+          ] ++ source_props(booking.source)
       )
     end)
   end
@@ -112,6 +109,12 @@ defmodule GetInTouch.Booking.Invite do
        "mailto:" <> booking.email}
     ]
   end
+
+  defp source_lines(nil), do: []
+  defp source_lines(source), do: ["#{gettext("Source")}: #{source}"]
+
+  defp source_props(nil), do: []
+  defp source_props(source), do: [{ICal.x_name("source"), {:text, source}}]
 
   defp owner_locale, do: Application.fetch_env!(:get_in_touch, GetInTouchWeb.Gettext)[:default_locale]
 end

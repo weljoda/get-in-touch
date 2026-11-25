@@ -6,10 +6,13 @@ defmodule GetInTouch.Booking.Booking do
   of the same slot is rejected by the server. `uid` is random per booking, so
   a cancel link only ever cancels its own booking, even if the slot was
   cancelled and booked again by someone else.
+
+  `source` is the optional, opaque note from the site about where the visit
+  came from. Only the owner sees it.
   """
 
   @enforce_keys [:start, :end, :uid, :href, :name, :email, :locale, :time_zone]
-  defstruct [:start, :end, :uid, :href, :etag, :name, :email, :locale, :time_zone, topic: ""]
+  defstruct [:start, :end, :uid, :href, :etag, :name, :email, :locale, :time_zone, :source, topic: ""]
 
   @type t :: %__MODULE__{
           start: DateTime.t(),
@@ -21,6 +24,7 @@ defmodule GetInTouch.Booking.Booking do
           email: String.t(),
           locale: String.t(),
           time_zone: String.t(),
-          topic: String.t()
+          topic: String.t(),
+          source: String.t() | nil
         }
 end
