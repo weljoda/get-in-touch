@@ -4,7 +4,7 @@ defmodule GetInTouch.MixProject do
   def project do
     [
       app: :get_in_touch,
-      version: "0.1.0",
+      version: "1.0.0",
       source_url: "https://github.com/weljoda/get-in-touch",
       package: [licenses: ["MIT"], links: %{"GitHub" => "https://github.com/weljoda/get-in-touch"}],
       elixir: "~> 1.17",

@@ -6,6 +6,7 @@ header = """
 # Changelog
 
 All notable changes, generated from the commit messages ([Conventional Commits](https://www.conventionalcommits.org/)) with [git-cliff](https://git-cliff.org/).
+
 """
 body = """
 {% if version %}\
@@ -37,5 +38,6 @@ commit_parsers = [
   { message = "^docs", group = "<!-- 4 -->Documentation" },
   { message = "^test", skip = true },
   { message = "^chore\\(deps\\)", skip = true },
+  { message = "^chore\\(release\\)", skip = true },
   { message = "^(chore|build|ci)", group = "<!-- 5 -->Other" },
 ]
