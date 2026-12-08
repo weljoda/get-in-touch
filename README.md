@@ -11,6 +11,10 @@ You manage your availability in your calendar app: open windows are events in a 
 
 Each feature can be switched off on its own. **Nothing beyond these two is planned**: no newsletter, comments, analytics or payments.
 
+![Booking an intro call: pick a day, pick a time, enter name, email and topic](docs/screenshots/booking.gif)
+
+*The booking pages in their default look. They can be [themed](#page-design) to match your site.*
+
 ## How it works
 
 - **No database.** The calendar is the only store. Contact messages are only mailed. Cancel links are signed tokens. Rate limits live in memory. The container is stateless: no volume, migrations or backups, and personal data only ends up in your calendar and your mailbox.
@@ -27,31 +31,13 @@ A personal tool, built for [coding-individuals.at](https://coding-individuals.at
 
 There is no support promise. Issues and pull requests are welcome, within the scope above.
 
-## Quick start (development)
+## Getting started
 
-You need Erlang/OTP and Elixir in the versions from [`mise.toml`](mise.toml) (`mise install` installs them).
+You need Docker and a server behind a reverse proxy with TLS. No Elixir.
 
-```sh
-mix setup        # dependencies, locale data, assets
-mix phx.server   # http://localhost:4000
-```
-
-- **Contact form:** <http://localhost:4000/dev/contact> stands in for the form on your site. Sent mails show up in <http://localhost:4000/dev/mailbox>.
-- **Booking** is off in development unless `CALDAV_USERNAME` is set. With the `CALDAV_*` variables set (see below), the dev server works against your real calendar: bookings made there are real.
-
-To keep the variables in a file, copy [`.env.example`](.env.example) to `.env` (ignored by git) and load it into your shell:
-
-```sh
-set -a; source .env; set +a
-```
-
-### Check your calendar
-
-```sh
-mix get_in_touch.calendar
-```
-
-prints what the service reads from your calendars: the bookable windows, the busy time and the resulting free slots, in your time zone. Nothing is written. Use it to check recurring events across a daylight saving change and all-day events (vacation) before going live.
+1. **Prepare your site and calendar:** add the contact form to your site and create a "Bookable" calendar with your open windows ([Setup](#setup)).
+2. **Configure:** copy [`.env.example`](.env.example) to `.env` and fill in your values ([Configuration](#configuration)).
+3. **Run it:** `docker compose up -d --build` ([Deployment](#deployment)).
 
 ## Setup
 
@@ -88,6 +74,8 @@ prints what the service reads from your calendars: the bookable windows, the bus
 
 The service cuts the windows into slots of `SLOT_MINUTES` with `BUFFER_MINUTES` in between (and around busy time), from `MIN_NOTICE_HOURS` ahead up to `HORIZON_DAYS`. Times are shown in the visitor's time zone.
 
+**Finding the collection URLs:** Thunderbird shows a calendar's URL in its properties. On Hetzner webmail it is `https://webmail.your-server.de/rpc/calendars/<email>/<calendar>/`, and the login is the mailbox address and its password.
+
 Visitors get a confirmation with a calendar invite and a cancel link. You get a notification with their details, topic and, if they answered it, how they heard about you (`referral`, optional, up to 100 characters).
 
 ### Visit source
@@ -109,7 +97,7 @@ All configuration comes from environment variables. *Required* means the app ref
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SECRET_KEY_BASE` | required | Signs cookies and cancel links. Generate with `mix phx.gen.secret`. **Keep it across deploys**, or the cancel links in sent mails stop working. |
+| `SECRET_KEY_BASE` | required | Signs cookies and cancel links. Generate with `openssl rand -base64 48` (or `mix phx.gen.secret`). **Keep it across deploys**, or the cancel links in sent mails stop working. |
 | `PHX_HOST` | required | Public host name, e.g. `call.example.com`. Used for links in mails. |
 | `PORT` | `4000` | HTTP port inside the container. |
 | `CSP_FRAME_ANCESTORS` | unset | Origins allowed to frame the pages, e.g. `https://example.com https://www.example.com`. Unset: only the service itself. |
@@ -178,6 +166,10 @@ The service's CSS is plain CSS (`assets/css/app.css`) built on two things a them
 
 Your stylesheet comes after the service's, so a rule with the same selector wins, without `!important`. [`docs/theme-example.css`](docs/theme-example.css) is a starting point: dark, square edges, an accent colour, uppercase buttons.
 
+The booking page themed for [coding-individuals.at](https://coding-individuals.at), with `THEME_CSS_URL`, `SITE_URL`, `SITE_LOGO_URL` and the legal links set:
+
+![The booking page in a dark theme with the site's logo, a time zone picker and a grid of days](docs/screenshots/booking-themed.png)
+
 ### Mail design
 
 The confirmation and cancellation mails to visitors are HTML (with a plain-text part); your own notifications are plain text. The design is neutral with square edges: light, and dark in mail clients that support dark mode (Apple Mail, Outlook for Mac). Gmail and Outlook for Windows show the light version or darken it themselves. All settings are optional:
@@ -189,8 +181,6 @@ The confirmation and cancellation mails to visitors are HTML (with a plain-text 
 | `EMAIL_FOOTER_URL` | unset | Link to your website in the footer. |
 
 The templates are [MJML](https://mjml.io) in `lib/get_in_touch/booking/mail_templates/` (`layout.mjml.eex` for header and footer, one file per mail), compiled with [`mjml_eex`](https://hex.pm/packages/mjml_eex) without Node.js. For more than colours and logo, change them in a fork. Their texts go through Gettext like the pages, and every value is HTML-escaped. To preview a mail, book a call on the dev server and open `/dev/mailbox`.
-
-**Hetzner webmail:** the CalDAV server is `https://webmail.your-server.de/rpc/calendars/<email>/<calendar>/`. Thunderbird shows a calendar's URL in its properties. The login is the mailbox address and its password.
 
 ## Deployment
 
@@ -220,6 +210,30 @@ To update, check out a newer release tag (see [CHANGELOG.md](CHANGELOG.md)) and 
 **Coolify:** create an application from the Git repository with the Dockerfile build pack, port 4000, your domain, and the environment variables above.
 
 ## Development
+
+You need Erlang/OTP and Elixir in the versions from [`mise.toml`](mise.toml) (`mise install` installs them).
+
+```sh
+mix setup        # dependencies, locale data, assets
+mix phx.server   # http://localhost:4000
+```
+
+- **Contact form:** <http://localhost:4000/dev/contact> stands in for the form on your site. Sent mails show up in <http://localhost:4000/dev/mailbox>.
+- **Booking** is off in development unless `CALDAV_USERNAME` is set. With the `CALDAV_*` variables set (see [Configuration](#booking-1)), the dev server works against your real calendar: bookings made there are real.
+
+To keep the variables in a file, copy [`.env.example`](.env.example) to `.env` (ignored by git) and load it into your shell:
+
+```sh
+set -a; source .env; set +a
+```
+
+**Check your calendar** before going live:
+
+```sh
+mix get_in_touch.calendar
+```
+
+prints what the service reads from your calendars: the bookable windows, the busy time and the resulting free slots, in your time zone. Nothing is written. Use it to check recurring events across a daylight saving change and all-day events (vacation). It needs the development setup above; the Docker image has no `mix`.
 
 - `mix precommit` runs everything CI runs: compile with warnings as errors, unused deps, `hex.audit`, `deps.audit`, `format` (with Styler), `credo --strict` (with ExSlop), `sobelow`, `ex_dna` and the tests. It must pass before a commit.
 - Tests use a fake CalDAV server (`test/support/fake_caldav.ex`) and drive the pages with PhoenixTest.
