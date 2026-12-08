@@ -1,0 +1,18 @@
+# Example: run get-in-touch with Docker Compose.
+#
+#   cp .env.example .env   # then fill in your values
+#   docker compose up -d --build
+#
+# Put a reverse proxy with TLS in front (Caddy, Traefik, nginx, …) and keep
+# port 4000 on localhost: the service trusts X-Forwarded-For for the visitors'
+# IPs (rate limits), see README.md, "Deployment".
+services:
+  get-in-touch:
+    build: .
+    image: get-in-touch
+    restart: unless-stopped
+    # Forwards signals and reaps zombie processes (the image has no init).
+    init: true
+    env_file: .env
+    ports:
+      - "127.0.0.1:4000:4000"

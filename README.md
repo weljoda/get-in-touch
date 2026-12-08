@@ -196,10 +196,21 @@ The templates are [MJML](https://mjml.io) in `lib/get_in_touch/booking/mail_temp
 
 The [`Dockerfile`](Dockerfile) builds a release on Debian slim; the container runs as `nobody`, listens on port 4000 and needs no volume.
 
+You need Docker, not Elixir: the image builds everything itself. With [Docker Compose](compose.yml):
+
+```sh
+cp .env.example .env    # fill in your values (see "Configuration")
+docker compose up -d --build
+```
+
+Or with plain Docker:
+
 ```sh
 docker build -t get-in-touch .
 docker run --init -p 127.0.0.1:4000:4000 --env-file .env get-in-touch
 ```
+
+To update, check out a newer release tag (see [CHANGELOG.md](CHANGELOG.md)) and build again.
 
 - Run it **behind a reverse proxy** with TLS (e.g. Coolify, Traefik, Caddy), and don't expose port 4000 directly: the service trusts `X-Forwarded-For` for the visitors' IPs (rate limits).
 - `GET /health` answers `200 ok` without logging. The image has a matching `HEALTHCHECK`.
@@ -217,3 +228,7 @@ docker run --init -p 127.0.0.1:4000:4000 --env-file .env get-in-touch
 - [AGENTS.md](AGENTS.md) has the project rules (also for coding agents).
 
 Security issues: see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE): free to use, change and share, also commercially.
